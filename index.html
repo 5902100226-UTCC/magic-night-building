@@ -1,0 +1,1155 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0d0b26">
+<title>ตึกเวทมนตร์ยามค่ำคืน 🌙</title>
+<style>
+:root{
+  --bg:#0d0b26; --panel:#221a3d; --panel2:#2d2350; --ink:#fff4dc; --dim:#b9a9d9;
+  --gold:#ffcf6a; --pink:#ff8fb8; --mint:#7af0c8; --edge:#120c24;
+  --font:"Silom","Krungthep","Ayuthaya","Thonburi","Sukhumvit Set","Noto Sans Thai","Leelawadee UI","Tahoma",monospace;
+  --sat:env(safe-area-inset-top,0px); --sab:env(safe-area-inset-bottom,0px);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:var(--font);overflow:hidden;
+  -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
+canvas{image-rendering:pixelated;image-rendering:crisp-edges;display:block}
+button{font-family:var(--font);color:var(--ink);cursor:pointer;touch-action:manipulation}
+input,textarea{font-family:var(--font);font-size:16px;-webkit-user-select:text;user-select:text}
+.px{background:var(--panel2);border:0;border-radius:2px;padding:8px 10px;font-size:14px;font-weight:700;
+  box-shadow:0 0 0 2px var(--edge),inset -3px -3px 0 rgba(0,0,0,.35),inset 3px 3px 0 rgba(255,255,255,.14);
+  text-shadow:1px 1px 0 #000;transition:transform .06s}
+.px:active{transform:translateY(2px);box-shadow:0 0 0 2px var(--edge),inset 3px 3px 0 rgba(0,0,0,.35)}
+.px.gold{background:#c98a2c}.px.pink{background:#b8507e}.px.mint{background:#2f8a74}.px.red{background:#a8384a}
+.px.on{background:#6a4bb0;box-shadow:0 0 0 2px var(--gold),inset -3px -3px 0 rgba(0,0,0,.35)}
+.px:disabled{opacity:.45}
+.view{position:fixed;inset:0;display:flex;flex-direction:column}
+.hidden{display:none!important}
+.bar{display:flex;align-items:center;gap:8px;padding:calc(6px + var(--sat)) 10px 6px;min-height:52px;
+  background:linear-gradient(#1b1436,#140f2b);box-shadow:0 2px 0 var(--edge),0 4px 0 rgba(0,0,0,.3);z-index:5}
+.title{flex:1;font-size:17px;font-weight:800;text-shadow:2px 2px 0 #000;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:.5px}
+.title small{display:block;font-size:11px;color:var(--dim);font-weight:600;text-shadow:1px 1px 0 #000}
+.badge{font-size:12px;background:#3a2c66;padding:4px 8px;box-shadow:0 0 0 2px var(--edge);white-space:nowrap}
+/* building */
+#bWrap{position:relative;flex:1;overflow:hidden}
+#bCanvas{position:absolute;left:0;top:0;transform-origin:50% 50%;transition:transform .45s cubic-bezier(.5,0,.7,1),opacity .45s}
+#slots{position:absolute;left:0;top:0;width:100%;height:100%;transform-origin:50% 50%;transition:transform .45s cubic-bezier(.5,0,.7,1),opacity .3s}
+.slot{position:absolute;background:transparent;border:0;padding:0;display:flex;align-items:flex-end;justify-content:center}
+.slot .lbl{font-size:11px;font-weight:700;background:rgba(18,12,36,.78);padding:2px 6px;margin-bottom:3px;max-width:94%;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:1px 1px 0 #000;box-shadow:0 0 0 1px #000}
+.slot.empty{align-items:center;flex-direction:column}
+.slot.empty .plus{font-size:13px;font-weight:800;color:var(--gold);text-shadow:1px 1px 0 #000;margin:auto;
+  background:rgba(20,14,40,.6);padding:3px 7px;box-shadow:0 0 0 1px #5b4a7a}
+.slot:active .lbl,.slot:active .plus{transform:scale(.95)}
+#bHint{padding:8px 12px calc(8px + var(--sab));font-size:12px;color:var(--dim);text-align:center;background:#140f2b;
+  box-shadow:0 -2px 0 var(--edge);text-shadow:1px 1px 0 #000}
+#signLbl{position:absolute;font-weight:800;color:#ffe7a8;text-shadow:1px 1px 0 #3a1a10;pointer-events:none;white-space:nowrap;transform:translate(-50%,-50%);letter-spacing:1px}
+/* room */
+#rMain{flex:1;display:flex;flex-direction:column;min-height:0}
+#stageWrap{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:8px 6px 0;flex:0 0 auto}
+#rCanvas{touch-action:none;box-shadow:0 0 0 3px #4b3a2a,0 0 0 6px #2a1d14,0 6px 0 6px rgba(0,0,0,.4);cursor:grab}
+#selBar{display:flex;gap:6px;align-items:center;justify-content:center;height:46px;padding:6px 4px 0;flex-wrap:nowrap;width:100%}
+#selBar .px{padding:6px 9px;font-size:13px}
+#selName{font-size:13px;color:var(--gold);text-shadow:1px 1px 0 #000;max-width:30%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#selHint{font-size:12px;color:var(--dim);text-align:center}
+#panel{flex:1;display:flex;flex-direction:column;min-height:0;background:var(--panel);box-shadow:0 -2px 0 var(--edge);padding-bottom:var(--sab)}
+.cmdRow{display:flex;gap:6px;padding:8px}
+.cmdRow input{flex:1;min-width:0;background:#120c24;color:var(--ink);border:0;padding:9px 10px;box-shadow:inset 0 0 0 2px #4b3a7a}
+.cmdRow input::placeholder{color:#8a7ab0}
+.mic.rec{background:#c0304a;animation:pulse 1s infinite}
+@keyframes pulse{50%{filter:brightness(1.4)}}
+.quick{display:flex;gap:6px;padding:0 8px 6px;overflow-x:auto}
+.quick .px{white-space:nowrap;font-size:13px;padding:6px 9px}
+#tabs{display:flex;gap:4px;padding:4px 8px 0;overflow-x:auto;flex:0 0 auto}
+#tabs .tab{flex:1 0 auto;font-size:12px;padding:7px 8px}
+#palette{flex:1;min-height:0;overflow:auto;padding:8px;display:grid;gap:6px;align-content:start;justify-content:start;background:#1a1330;
+  grid-auto-flow:column;grid-template-rows:repeat(2,76px);grid-auto-columns:76px;overflow-y:hidden;-webkit-overflow-scrolling:touch}
+.pi{background:#2a2048;border:0;padding:2px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+  box-shadow:0 0 0 2px var(--edge),inset -2px -2px 0 rgba(0,0,0,.35);touch-action:pan-x;font-size:10px;color:var(--ink);text-align:center;line-height:1.1}
+.pi canvas{width:48px;height:48px;pointer-events:none}
+.pi span{pointer-events:none;max-width:72px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.pi.on{box-shadow:0 0 0 2px var(--gold)}
+.pi:active{background:#3a2c66}
+.dropTimerS{white-space:pre-line}
+.sect{grid-row:1/-1;font-size:12px;font-weight:800;text-align:center;padding:4px;line-height:1.3;background:#140e28;box-shadow:0 0 0 2px var(--edge);color:var(--gold);display:flex;align-items:center;justify-content:center;text-shadow:1px 1px 0 #000}
+#ghost{position:fixed;pointer-events:none;z-index:50;opacity:.85;transform:translate(-50%,-80%) scale(1.1);filter:drop-shadow(0 4px 0 rgba(0,0,0,.5))}
+@media (min-height:820px){#palette{grid-template-rows:repeat(3,76px)}}
+@media (min-height:900px){#palette{grid-template-rows:repeat(4,76px)}}
+@media (min-width:900px) and (min-aspect-ratio:1/1){
+  #rMain{flex-direction:row}
+  #stageWrap{flex:1;padding:12px}
+  #panel{flex:0 0 400px;box-shadow:-2px 0 0 var(--edge)}
+  #tabs{flex-wrap:wrap}
+  #palette{grid-auto-flow:row;justify-content:stretch;grid-template-columns:repeat(auto-fill,minmax(80px,1fr));grid-template-rows:none;grid-auto-rows:84px;overflow-y:auto;overflow-x:hidden}
+  .pi{touch-action:pan-y}
+  .sect{grid-column:1/-1;grid-row:auto;justify-content:flex-start;text-align:left;background:none;box-shadow:none;height:24px;padding:4px 2px}
+  #palette{grid-auto-rows:auto}
+  .pi{height:84px}
+}
+/* modal */
+.modal{position:fixed;inset:0;background:rgba(5,3,15,.72);display:flex;align-items:center;justify-content:center;z-index:40;padding:14px}
+.card{background:var(--panel);width:min(520px,100%);max-height:92%;overflow:auto;padding:16px;
+  box-shadow:0 0 0 3px var(--edge),0 0 0 6px #5b4a8a,0 0 0 9px var(--edge),inset -4px -4px 0 rgba(0,0,0,.3);animation:pop .18s ease-out}
+@keyframes pop{from{transform:scale(.85);opacity:0}}
+.card h2{margin:0 0 6px;font-size:19px;text-shadow:2px 2px 0 #000;color:var(--gold)}
+.card p{margin:4px 0 10px;font-size:13px;color:var(--dim);line-height:1.5}
+.card textarea,.card input.txt{width:100%;background:#120c24;color:var(--ink);border:0;padding:10px;box-shadow:inset 0 0 0 2px #4b3a7a;resize:none}
+.promptRow{display:flex;gap:6px;align-items:stretch}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.chip{font-size:12px;padding:6px 8px;background:#33285c}
+.row{display:flex;gap:8px;justify-content:flex-end;margin-top:12px;flex-wrap:wrap}
+.menuList{display:flex;flex-direction:column;gap:8px}
+#toast{position:fixed;left:50%;bottom:calc(18px + var(--sab));transform:translateX(-50%);z-index:60;max-width:92%;
+  background:#2a1f4e;padding:10px 14px;font-size:13px;line-height:1.45;box-shadow:0 0 0 2px var(--edge),0 0 0 4px var(--gold);
+  text-shadow:1px 1px 0 #000;transition:opacity .25s,transform .25s;pointer-events:none}
+#toast.off{opacity:0;transform:translate(-50%,10px)}
+.swRow{display:flex;gap:6px;flex-wrap:wrap}
+</style>
+</head>
+<body>
+<!-- ============ BUILDING VIEW ============ -->
+<div id="buildingView" class="view">
+  <div class="bar">
+    <div class="title">🌙 ตึกเวทมนตร์ยามค่ำคืน<small>สร้างห้องทีละห้อง แล้วแตะเพื่อเข้าไปจัด</small></div>
+    <div class="badge" id="roomCount">0/12 ห้อง</div>
+    <button class="px" id="helpBtn" aria-label="วิธีเล่น">❔</button>
+  </div>
+  <div id="bWrap">
+    <canvas id="bCanvas"></canvas>
+    <div id="slots"></div>
+    <div id="signLbl">✦ ตึกเวทมนตร์ ✦</div>
+  </div>
+  <div id="bHint"><div class="dropTimer" style="color:#ffcf6a;margin-bottom:3px"></div>✨ แตะ “+ สร้างห้อง” เพื่อเสกห้องใหม่ด้วยคำสั่ง AI • แตะห้องที่สร้างแล้วเพื่อซูมเข้าไปจัดของ</div>
+</div>
+
+<!-- ============ ROOM VIEW ============ -->
+<div id="roomView" class="view hidden">
+  <div class="bar">
+    <button class="px" id="backBtn">🏠 ตึก</button>
+    <div class="title" id="roomTitle" role="button">ห้อง<small>แตะชื่อเพื่อเปลี่ยน ✏️</small></div>
+    <button class="px" id="roomMenuBtn" aria-label="เมนูห้อง">⋯</button>
+  </div>
+  <div id="rMain">
+    <div id="stageWrap">
+      <canvas id="rCanvas" width="128" height="96"></canvas>
+      <div id="selBar"><div id="selHint">👆 แตะของเพื่อเลือก • ลากเพื่อย้าย • แตะของในกล่องด้านล่างเพื่อเพิ่ม</div></div>
+    </div>
+    <div id="panel">
+      <div class="cmdRow">
+        <input id="roomCmd" placeholder="สั่ง AI เช่น “เพิ่มต้นไม้ 2 ต้น” “ลบแมว”" enterkeyhint="send" autocomplete="off">
+        <button class="px mic" id="roomMic" aria-label="พูดคำสั่ง">🎤</button>
+        <button class="px gold" id="roomSend">✨</button>
+      </div>
+      <div class="quick">
+        <button class="px" id="undoBtn">↩️ ย้อนกลับ</button>
+        <button class="px pink" id="autoBtn">🎲 สุ่มจัดให้</button>
+        <button class="px" id="relayoutBtn">🧩 จัดใหม่</button>
+        <button class="px" id="clearBtn">🧹 ล้างของ</button>
+      </div>
+      <div id="tabs"></div>
+      <div id="palette"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ CREATE MODAL ============ -->
+<div id="createModal" class="modal hidden">
+  <div class="card">
+    <h2>✨ เสกห้องใหม่</h2>
+    <p id="createWhere">ชั้น 1 ห้อง 1</p>
+    <p>บอก AI ว่าอยากได้ห้องแบบไหน พิมพ์ หรือกด 🎤 แล้วพูดได้เลย (ไทย/อังกฤษ)</p>
+    <div class="promptRow">
+      <textarea id="createPrompt" rows="3" placeholder="เช่น ห้องสมุดเวทมนตร์ มีชั้นหนังสือ แมว โคมไฟเยอะๆ"></textarea>
+      <button class="px mic" id="createMic" aria-label="พูดคำสั่ง">🎤</button>
+    </div>
+    <div class="chips" id="chips"></div>
+    <div class="row">
+      <button class="px" id="createCancel">ยกเลิก</button>
+      <button class="px pink" id="createRandom">🎲 สุ่มห้อง</button>
+      <button class="px gold" id="createGo">✨ เสกห้อง!</button>
+    </div>
+  </div>
+</div>
+
+<!-- generic dialog -->
+<div id="dlg" class="modal hidden"><div class="card" id="dlgCard"></div></div>
+<div id="toast" class="off"></div>
+<script>
+"use strict";
+/* =====================================================================
+   ตึกเวทมนตร์ยามค่ำคืน — Magic Night Building (prototype v0.1)
+   Single-file HTML5 canvas game. All pixel art is drawn procedurally.
+   Sections: 1) pixel helpers  2) walls/floors/views  3) items
+             4) themes  5) room render + lighting  6) layout engine
+             7) AI command parser (generateRoomFromPrompt / applyRoomCommand)
+             8) building view  9) room view + tools  10) save/load + UI
+   ===================================================================== */
+const RW = 128, RH = 96, FY = 68;           // room size in art pixels; FY = floor top
+let C = null;                                // current 2D context used by the pixel helpers
+const TAU = Math.PI * 2;
+
+/* ---------- 1) pixel helpers ---------- */
+function R(x, y, w, h, c) { C.fillStyle = c; C.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h)); }
+function P1(x, y, c) { R(x, y, 1, 1, c); }
+function circ(cx, cy, r, c) { cx = Math.round(cx); cy = Math.round(cy); r = Math.round(r);
+  for (let dy = -r; dy <= r; dy++) { const w = Math.floor(Math.sqrt(r * r - dy * dy) + 0.35); R(cx - w, cy + dy, w * 2 + 1, 1, c); } }
+function ell(cx, cy, rx, ry, c) { cx = Math.round(cx); cy = Math.round(cy);
+  for (let dy = -ry; dy <= ry; dy++) { const w = Math.floor(rx * Math.sqrt(Math.max(0, 1 - (dy * dy) / (ry * ry))) + 0.35); R(cx - w, cy + dy, w * 2 + 1, 1, c); } }
+function line(x0, y0, x1, y1, c) { x0 = Math.round(x0); y0 = Math.round(y0); x1 = Math.round(x1); y1 = Math.round(y1);
+  const dx = Math.abs(x1 - x0), dy = -Math.abs(y1 - y0), sx = x0 < x1 ? 1 : -1, sy = y0 < y1 ? 1 : -1; let e = dx + dy, n = 0;
+  while (n++ < 400) { P1(x0, y0, c); if (x0 === x1 && y0 === y1) break; const e2 = 2 * e; if (e2 >= dy) { e += dy; x0 += sx; } if (e2 <= dx) { e += dx; y0 += sy; } } }
+function hash(n) { const s = Math.sin(n * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); }
+function seedOf(str) { let h = 7; str = String(str); for (let i = 0; i < str.length; i++) h = (h * 31 + str.charCodeAt(i)) % 100003; return h; }
+function hslHex(h, sat, l) { h = ((h % 360) + 360) % 360; const a = sat * Math.min(l, 1 - l), f = n => { const k = (n + h / 30) % 12, c = l - a * Math.max(-1, Math.min(k - 3, 9 - k, 1)); return Math.round(c * 255).toString(16).padStart(2, '0'); }; return '#' + f(0) + f(8) + f(4); }
+const _shadeCache = new Map();
+function hexRgb(h) { h = h.replace('#', ''); if (h.length === 3) h = h.split('').map(c => c + c).join(''); const n = parseInt(h, 16); return [n >> 16 & 255, n >> 8 & 255, n & 255]; }
+function shade(hex, amt) { const k = hex + amt; let v = _shadeCache.get(k); if (v) return v;
+  const [r, g, b] = hexRgb(hex); const t = amt < 0 ? 0 : 255, p = Math.abs(amt);
+  const f = x => Math.round(x + (t - x) * p).toString(16).padStart(2, '0'); v = '#' + f(r) + f(g) + f(b); _shadeCache.set(k, v); return v; }
+function rgba(hex, a) { const [r, g, b] = hexRgb(hex); return `rgba(${r},${g},${b},${a})`; }
+function rnd(a, b) { return a + Math.random() * (b - a); }
+function rint(a, b) { return Math.floor(rnd(a, b + 1)); }
+function pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+function twinkle(t, s, speed = 2) { return 0.5 + 0.5 * Math.sin(t * speed + s * 6.28); }
+const _tmpCanvases = {};
+function tmpCanvas(w, h, key = '') { const k = w + 'x' + h + key; let c = _tmpCanvases[k];
+  if (!c) { c = document.createElement('canvas'); c.width = w; c.height = h; _tmpCanvases[k] = c; } return c; }
+/* banded vertical gradient with a dither row between bands (pixel-art sky) */
+function bands(x, y, w, h, cols) { const n = cols.length, bh = h / n;
+  for (let i = 0; i < n; i++) { const y0 = Math.round(y + i * bh), y1 = Math.round(y + (i + 1) * bh); R(x, y0, w, y1 - y0, cols[i]);
+    if (i < n - 1) for (let xx = 0; xx < w; xx += 2) P1(x + xx + ((y1) & 1), y1 - 1, cols[i + 1]); } }
+
+/* ---------- 2) wallpapers / floors / window views ---------- */
+// Each draws inside the room canvas: walls in 0..FY, floors in FY..RH. P = room palette.
+const WALLS = {
+  library: { name: 'ลายดาวม่วง', draw(t, P) { R(0, 0, RW, FY, '#3a2a5e'); for (let x = 0; x < RW; x += 8) R(x, 0, 3, FY - 14, '#43316b');
+      for (let y = 6; y < FY - 16; y += 12) for (let x = (y / 12 & 1) * 4 + 2; x < RW; x += 8) { const c = '#6a54a0'; P1(x, y, c); P1(x - 1, y, c); P1(x + 1, y, c); P1(x, y - 1, c); P1(x, y + 1, c); }
+      R(0, FY - 15, RW, 15, '#5a3a2a'); R(0, FY - 15, RW, 2, '#8a5a3a'); for (let x = 3; x < RW; x += 16) R(x, FY - 11, 10, 8, '#4c3022'); } },
+  glass: { name: 'กระจกเรือนกระจก', draw(t, P) { bands(0, 0, RW, FY, ['#10223a', '#15304a', '#1b3d55', '#214a5e']);
+      for (let i = 0; i < 26; i++) { const x = hash(i) * RW | 0, y = hash(i + 50) * (FY - 20) | 0; if (twinkle(t, hash(i + 9), 1.6) > 0.4) P1(x, y, '#cfe8ff'); }
+      for (let x = 0; x <= RW; x += 16) R(x, 0, 2, FY, '#3f7f66'); for (let y = 0; y < FY; y += 17) R(0, y, RW, 2, '#3f7f66');
+      for (let x = 0; x <= RW; x += 16) for (let y = 3; y < FY - 10; y += 5) { if (hash(x * 3 + y) > .55) { P1(x + 2, y, '#5fbf6a'); P1(x - 1, y + 1, '#4a9f58'); } }
+      R(0, FY - 10, RW, 10, '#5b4636'); R(0, FY - 10, RW, 2, '#7a5e48'); } },
+  starry: { name: 'ท้องฟ้าดาว', draw(t, P) { bands(0, 0, RW, FY, ['#141541', '#191a4c', '#1e1f58', '#242563']);
+      for (let i = 0; i < 40; i++) { const x = hash(i * 2.1) * RW | 0, y = hash(i * 3.7) * (FY - 4) | 0, b = twinkle(t, hash(i), 2.2);
+        P1(x, y, b > .7 ? '#fff6c8' : '#8f8fd0'); if (b > .92) { P1(x - 1, y, '#c8c0ff'); P1(x + 1, y, '#c8c0ff'); P1(x, y - 1, '#c8c0ff'); P1(x, y + 1, '#c8c0ff'); } }
+      for (let x = 10; x < RW; x += 30) { circ(x, 12 + (x % 20), 3, '#d8c46a'); circ(x + 1, 11 + (x % 20), 3, '#1e1f58'); } } },
+  woodpanel: { name: 'ไม้อบอุ่น', draw(t, P) { R(0, 0, RW, FY, '#6e4433'); for (let x = 0; x < RW; x += 6) R(x, 0, 1, FY - 20, '#5c372a');
+      for (let y = 4; y < FY - 22; y += 9) for (let x = 3 + (y % 2) * 3; x < RW; x += 12) P1(x, y, '#8a5a40');
+      R(0, FY - 20, RW, 20, '#e6d2a8'); for (let x = 0; x < RW; x += 4) R(x, FY - 20, 2, 20, '#d4bc90'); R(0, FY - 21, RW, 2, '#4c2c1e'); } },
+  brick: { name: 'อิฐหินแม่มด', draw(t, P) { R(0, 0, RW, FY, '#26343a');
+      for (let y = 0, r = 0; y < FY; y += 6, r++) for (let x = (r & 1) ? -6 : 0; x < RW; x += 12) { const c = hash(x * 7 + y) > .5 ? '#33454c' : '#2e3f45'; R(x + 1, y + 1, 10, 4, c); R(x + 1, y + 1, 10, 1, '#3c5058'); }
+      for (let i = 0; i < 18; i++) { const x = hash(i + 3) * RW | 0, y = hash(i + 7) * FY | 0; P1(x, y, '#3f7a4a'); P1(x + 1, y, '#4f9a5a'); } } },
+  floral: { name: 'ลายดอกไม้', draw(t, P) { R(0, 0, RW, FY, '#4a3352'); for (let x = 0; x < RW; x += 10) R(x, 0, 1, FY, '#55395e');
+      for (let y = 5; y < FY - 14; y += 10) for (let x = 5 + (y / 10 & 1) * 5; x < RW; x += 10) { P1(x, y - 1, '#e07aa8'); P1(x - 1, y, '#e07aa8'); P1(x + 1, y, '#e07aa8'); P1(x, y + 1, '#e07aa8'); P1(x, y, '#ffd27a'); }
+      R(0, FY - 14, RW, 14, '#3a2840'); R(0, FY - 14, RW, 2, '#6a4a70'); } },
+  sakura: { name: 'ลายทางชมพู', draw(t, P) { R(0, 0, RW, FY, '#5a3550'); for (let x = 0; x < RW; x += 8) R(x, 0, 4, FY, '#6a4060');
+      for (let y = 8; y < FY; y += 16) for (let x = 2; x < RW; x += 16) P1(x + (y % 32 ? 8 : 0), y, '#ffb8d0'); R(0, FY - 12, RW, 12, '#43283c'); R(0, FY - 12, RW, 1, '#8a5a7a'); } },
+  pastel: { name: 'พาสเทลสายรุ้ง', draw(t, P) { bands(0, 0, RW, FY - 15, ['#d8b0d8', '#d0b4e4', '#bcbcf0', '#b0cef0', '#b0e4e4', '#c4ecd0']);
+      for (let i = 0; i < 46; i++) { const x = hash(i * 1.9) * RW | 0, y = hash(i * 4.3) * (FY - 20) | 0, c = ['#fff', '#ff9ec0', '#ffe28a', '#9ae0ff'][i % 4]; P1(x, y, c); if (i % 5 === 0) { P1(x + 2, y, c); P1(x + 1, y + 1, c); } }
+      for (let i = 0; i < 6; i++) R(0, FY - 21 + i, RW, 1, ['#ff8fa8', '#ffb07a', '#ffe58a', '#9ae8a0', '#8ac8ff', '#c8a0ff'][i]);
+      R(0, FY - 15, RW, 15, '#f0e4f4'); for (let x = 0; x < RW; x += 8) { R(x, FY - 15, 1, 15, '#e0d0ea'); P1(x + 4, FY - 9, '#ff9ec0'); P1(x + 3, FY - 10, '#ff9ec0'); P1(x + 5, FY - 10, '#ff9ec0'); P1(x + 4, FY - 8, '#ff9ec0'); } R(0, FY - 16, RW, 1, '#fff'); } },
+  loungewall: { name: 'ผนังเลานจ์นีออน', draw(t, P) { R(0, 0, RW, FY, '#1e1a3c');
+      for (let y = 0; y < FY - 8; y += 10) for (let x = (y / 10 & 1) * 8; x < RW; x += 16) { const c = '#292356'; line(x, y + 5, x + 8, y, c); line(x + 8, y, x + 16, y + 5, c); line(x, y + 5, x + 8, y + 10, '#241f4c'); line(x + 8, y + 10, x + 16, y + 5, '#241f4c'); }
+      R(0, FY - 12, RW, 12, '#14102c'); for (let x = 0; x < RW; x += 6) R(x, FY - 11, 1, 10, '#1c1740'); R(0, FY - 12, RW, 1, '#3a3270');
+      for (let x = 0; x < RW; x++) { const h = 175 + (Math.sin(x * .07 - t * 1.4) * .5 + .5) * 140; R(x, FY - 3, 1, 2, hslHex(h, .85, .6)); } R(0, FY - 4, RW, 1, '#0c0a1c'); } },
+};
+const FLOORS = {
+  wood: { name: 'ไม้ลายกระดาน', draw(t, P) { R(0, FY, RW, RH - FY, '#6e4329'); for (let y = FY; y < RH; y += 4) { R(0, y, RW, 1, '#5a341f'); for (let x = ((y / 4) % 3) * 11; x < RW; x += 33) R(x, y, 1, 4, '#5a341f'); }
+      R(0, FY + 1, RW, 1, '#8a5a3a'); } },
+  checker: { name: 'ลายตาราง', draw(t, P) { for (let y = FY; y < RH; y += 4) for (let x = 0; x < RW; x += 8) R(x, y, 8, 4, ((x / 8 + (y - FY) / 4) & 1) ? '#cdb894' : '#7e4e36'); } },
+  moss: { name: 'หินมอส', draw(t, P) { R(0, FY, RW, RH - FY, '#3b5546'); for (let y = FY; y < RH; y += 7) for (let x = ((y - FY) / 7 & 1) * 7; x < RW; x += 14) { R(x + 1, y + 1, 12, 5, '#4a6a56'); R(x + 1, y + 1, 12, 1, '#5a7c66'); }
+      for (let i = 0; i < 20; i++) P1(hash(i * 5) * RW, FY + hash(i * 9) * (RH - FY), '#6aa86a'); } },
+  carpet: { name: 'พรมม่วง', draw(t, P) { R(0, FY, RW, RH - FY, '#4d3f7e'); for (let y = FY + 3; y < RH; y += 5) for (let x = (y % 2) * 3; x < RW; x += 6) P1(x, y, '#6656a0'); R(0, FY, RW, 2, '#382c60'); } },
+  stone: { name: 'หินแผ่น', draw(t, P) { R(0, FY, RW, RH - FY, '#3a3d48');
+      for (let y = FY, r = 0; y < RH; y += 6, r++) for (let x = (r % 2) * -9; x < RW; x += 18) { const c = hash(x + y * 3) > .5 ? '#4a4e5c' : '#454857'; R(x + 1, y + 1, 16, 4, c); R(x + 1, y + 1, 16, 1, '#5a5e6e'); } } },
+  pinkwood: { name: 'ไม้ชมพู', draw(t, P) { R(0, FY, RW, RH - FY, '#8a5068'); for (let y = FY; y < RH; y += 4) { R(0, y, RW, 1, '#74405a'); for (let x = ((y / 4) % 2) * 15; x < RW; x += 30) R(x, y, 1, 4, '#74405a'); } } },
+  pastelcheck: { name: 'ตารางพาสเทล', draw(t, P) { for (let y = FY; y < RH; y += 4) for (let x = 0; x < RW; x += 8) R(x, y, 8, 4, ((x / 8 + (y - FY) / 4) & 1) ? '#e8c4dc' : '#c4b8f0'); R(0, FY, RW, 1, '#9a80b8'); } },
+  concrete: { name: 'ปูนเลานจ์', draw(t, P) { R(0, FY, RW, RH - FY, '#2c2a40'); for (let y = FY + 4; y < RH; y += 6) R(0, y, RW, 1, '#363350'); for (let x = 0; x < RW; x += 32) R(x, FY, 1, RH - FY, '#242238');
+      for (let i = 0; i < 24; i++) P1(hash(i * 6) * RW, FY + 2 + hash(i * 3) * (RH - FY - 2), '#3e3a5c'); R(0, FY, RW, 1, '#4a4672'); } },
+};
+// Window views. Drawn in local coords (0..w, 0..h) into a temp canvas, then masked into the window.
+const VIEWS = {
+  moon: { name: 'ป่าใต้ดวงจันทร์', draw(w, h, t, s) { bands(0, 0, w, h, ['#0d0b2e', '#151240', '#1f1a55', '#2a2266']); viewStars(w, h * .7, t, s);
+      const mx = w * .68, my = h * .3, mr = Math.max(3, h * .16 | 0); circ(mx, my, mr + 2, '#3a3370'); circ(mx, my, mr, '#fff1c0'); P1(mx - 1, my, '#e6d49a'); P1(mx + 2, my + 2, '#e6d49a');
+      for (let x = -4; x < w + 4; x += 6) { const th = 4 + hash(x * .7 + s) * h * .25; circ(x, h - th, 4, '#152036'); R(x - 1, h - th, 3, th, '#152036'); } } },
+  garden: { name: 'สวนดอกไม้', draw(w, h, t, s) { bands(0, 0, w, h, ['#0f1838', '#16244a', '#1d3157']); viewStars(w, h * .5, t, s); circ(w * .25, h * .25, 3, '#fff1c0');
+      R(0, h * .7, w, h, '#1f3a2c'); for (let x = 0; x < w; x += 5) circ(x, h * .7, 3, '#24452f'); for (let i = 0; i < w / 3; i++) P1(hash(i + s) * w, h * .72 + hash(i * 3) * h * .25, ['#ff8fb8', '#ffd27a', '#c9a0ff'][i % 3]);
+      const tx = w * .75; R(tx, h * .45, 2, h * .3, '#3a2a20'); circ(tx + 1, h * .42 + Math.round(Math.sin(t) * .6), Math.max(3, h * .14), '#2d5a3c'); } },
+  galaxy: { name: 'กาแล็กซี', draw(w, h, t, s) { R(0, 0, w, h, '#160d34'); for (let i = 0; i < w * 2; i++) { const x = hash(i + s) * w, y = x * .6 + (hash(i * 7) - .5) * h * .5; P1(x, y, i % 3 ? '#4a2a7a' : '#8a3a8a'); }
+      viewStars(w, h, t, s, 1.8); const px = w * .25, py = h * .65, pr = Math.max(3, h * .12 | 0); circ(px, py, pr, '#e08a5a'); R(px - pr, py, pr * 2 + 1, 1, '#ffd0a0'); line(px - pr - 3, py + 1, px + pr + 3, py - 1, '#f0d8b0'); } },
+  aurora: { name: 'แสงเหนือ', draw(w, h, t, s) { bands(0, 0, w, h, ['#071a26', '#0b2432', '#102c3c']); viewStars(w, h * .6, t, s);
+      for (let x = 0; x < w; x++) { const y = h * .25 + Math.sin(x * .25 + t * 1.2) * 2 + Math.sin(x * .07 - t * .5) * 3; R(x, y, 1, 2, '#7affc0'); R(x, y + 2, 1, 2, '#3ad8a0'); R(x, y + 4, 1, 2, '#1a8a7a'); if ((x + (t * 4 | 0)) % 7 === 0) R(x, y - 3, 1, 3, '#c0a0ff'); }
+      for (let x = 0; x < w; x++) { const m = h * .7 + Math.abs(((x + s) % 20) - 10) * .6; R(x, m, 1, h, '#1a2a3a'); if (m < h * .74) P1(x, m, '#d8e8f0'); } } },
+  town: { name: 'เมืองยามค่ำ', draw(w, h, t, s) { bands(0, 0, w, h, ['#11102e', '#1a1840', '#272352']); viewStars(w, h * .5, t, s); circ(w * .8, h * .2, 3, '#fff1c0');
+      let x = 0, i = 0; while (x < w) { const bw = 6 + (hash(i + s) * 6 | 0), bh = h * .3 + hash(i * 3 + s) * h * .35; R(x, h - bh, bw, bh, '#1c1830'); R(x + bw / 2 - 1, h - bh - 2, 2, 2, '#1c1830');
+        for (let wy = h - bh + 2; wy < h - 2; wy += 4) for (let wx = x + 1; wx < x + bw - 1; wx += 3) if (hash(wx * 13 + wy + Math.floor(t / 3) * (hash(wx) > .9 ? 1 : 0)) > .55) P1(wx, wy, '#ffcf6a'); x += bw + 1; i++; } } },
+  mountain: { name: 'ภูเขาหมอก', draw(w, h, t, s) { bands(0, 0, w, h, ['#151030', '#1f1640', '#2b1d4a']); viewStars(w, h * .5, t, s); circ(w * .3, h * .25, Math.max(3, h * .12), '#b8ffb0');
+      for (let x = 0; x < w; x++) { const m1 = h * .5 + Math.abs(((x * 1.3 + s) % 30) - 15) * .8; R(x, m1, 1, h, '#3a2a5a'); const m2 = h * .7 + Math.abs(((x + 9 + s) % 22) - 11) * .5; R(x, m2, 1, h, '#241a3c'); }
+      for (let x = 0; x < w; x += 2) P1((x + t * 3) % w, h * .68 + Math.sin(x) * 1, 'rgba(200,190,255,.5)'); } },
+  sea: { name: 'ทะเลจันทร์', draw(w, h, t, s) { bands(0, 0, w, h * .6, ['#0d0b2e', '#17144a', '#241e5e']); viewStars(w, h * .5, t, s); const mx = w * .6; circ(mx, h * .28, Math.max(3, h * .13), '#fff1c0');
+      bands(0, h * .6, w, h * .4, ['#1a2a5a', '#14204a', '#0e183a']); for (let y = h * .62; y < h; y += 2) { const ww = 2 + (y - h * .6) * .3; R(mx - ww + Math.sin(t * 3 + y) * 1.5, y, ww * 2 * (0.5 + 0.5 * Math.sin(t * 2 + y * 3)), 1, '#ffe9a8'); } } },
+  rainbowsky: { name: 'สายรุ้งใต้จันทร์', draw(w, h, t, s) { bands(0, 0, w, h, ['#120f3a', '#1c1652', '#2a2068', '#3a2a78']); viewStars(w, h * .7, t, s); circ(w * .8, h * .22, Math.max(3, h * .13), '#fff1c0');
+      const cx = w * .45, cy = h * 1.02, th = Math.max(1.4, h * .06), pc = ['255,143,168', '255,176,122', '255,229,138', '154,232,160', '138,200,255', '200,160,255'];
+      for (let i = 0; i < 6; i++) { const r = h * .88 - i * th; for (let x = 0; x < w; x++) { const dx = x - cx; if (Math.abs(dx) < r) R(x, cy - Math.sqrt(r * r - dx * dx), 1, th + 1, `rgba(${pc[i]},${(.6 + .12 * Math.sin(t * 1.6 - x * .15 + i)).toFixed(2)})`); } }
+      for (let x = 0; x < w; x++) R(x, h * .82 - Math.abs(Math.sin(x * .3 + s)) * 2, 1, h, '#1a1840'); circ(cx - h * .88, h * .9, 3, '#f4f0ff'); circ(cx + h * .88, h * .9, 3, '#f4f0ff'); } },
+  skyline: { name: 'ตึกนีออนยามดึก', draw(w, h, t, s) { bands(0, 0, w, h, ['#0a0a22', '#14123a', '#241848', '#3a1e58']); viewStars(w, h * .4, t, s, .7);
+      let x = 0, i = 0; const neon = ['#ff5aa8', '#4af0f0', '#ffe066', '#b08aff']; while (x < w) { const bw = 5 + (hash(i * 1.3 + s) * 6 | 0), bh = h * .3 + hash(i * 3 + s) * h * .45; R(x, h - bh, bw, bh, i % 2 ? '#150f2c' : '#1a1236'); R(x, h - bh, bw, 1, '#2c2250');
+        for (let wy = h - bh + 2; wy < h - 3; wy += 3) for (let wx = x + 1; wx < x + bw - 1; wx += 2) { const k = hash(wx * 17 + wy * 3 + s); if (k > .5) P1(wx, wy, k > .93 ? neon[i % 4] : '#ffcf6a'); }
+        if (i % 4 === 1 && bw > 6) { const c = neon[(i / 4 | 0) % 4]; if (Math.sin(t * 3 + i) > -.8) R(x + 1, h - bh + 4, bw - 2, 1, c); }
+        if (i % 5 === 2) { R(x + bw / 2, h - bh - 4, 1, 4, '#3a3060'); if (Math.sin(t * 3 + i) > 0) P1(x + bw / 2, h - bh - 5, '#ff4a4a'); } x += bw + 1; i++; }
+      for (let k = 0; k < 3; k++) { const cx = (t * (6 + k * 3) + k * 17) % (w + 6) - 3; P1(cx, h - 1, k % 2 ? '#ff5a5a' : '#fff6d0'); P1(cx + 1, h - 1, k % 2 ? '#ff5a5a' : '#fff6d0'); } } },
+};
+function viewStars(w, h, t, s, dens = 1) { const n = Math.floor(w * h / 40 * dens); for (let i = 0; i < n; i++) { const x = hash(i * 1.7 + s) * w, y = hash(i * 2.9 + s) * h; const b = twinkle(t, hash(i + s), 2.5); if (b > .3) P1(x, y, b > .8 ? '#ffffff' : '#9c9ad8'); } }
+function drawViewInto(view, w, h, t, s) { const c = tmpCanvas(w, h, 'view'); const prev = C; C = c.getContext('2d'); C.clearRect(0, 0, w, h); (VIEWS[view] || VIEWS.moon).draw(w, h, t, s); C = prev; return c; }
+/* copy src (w x h) into C at (x,y) using a per-row mask fn(row)->[x0,x1] for crisp pixel shapes */
+function maskBlit(src, x, y, w, h, maskFn) { for (let r = 0; r < h; r++) { const m = maskFn(r); if (!m) continue; const [a, b] = m; if (b > a) C.drawImage(src, a, r, b - a, 1, Math.round(x + a), Math.round(y + r), b - a, 1); } }
+/* ---------- 3) items (≈40 pixel-art props) ----------
+   def fields: name(th), emoji, cat, w,h, anchor: floor|wall|ceiling|surface, layer, surface (y of top surface),
+   kw (prompt keywords th/en), draw(t,it,P) in local coords, glows(t,it,P) -> [{x,y,r,c,i}] */
+const ITEMS = {};
+const CATS = [
+  { id: 'furniture', name: 'เฟอร์นิเจอร์', emoji: '🛋️' }, { id: 'decor', name: 'ของตกแต่ง', emoji: '🧸' },
+  { id: 'light', name: 'ไฟ', emoji: '💡' }, { id: 'plant', name: 'ต้นไม้', emoji: '🌿' },
+  { id: 'window', name: 'หน้าต่าง/วิว', emoji: '🪟' }, { id: 'drops', name: 'ของใหม่', emoji: '✨' }, { id: 'room', name: 'ห้อง', emoji: '🎨' }];
+function D(id, o) { o.id = id; o.layer = o.layer ?? (o.anchor === 'ceiling' ? 6 : o.anchor === 'wall' ? 2 : 3); ITEMS[id] = o; }
+const WOOD = '#7a4a2e', WOOD_D = '#5a341f', WOOD_L = '#9a6a44', METAL = '#c9a25a', METAL_D = '#8a6a32', LEAF = '#4f9a5a', LEAF_D = '#356e44', LEAF_L = '#7acc6a', POT = '#b8603a', POT_D = '#8a4428';
+function sway(t, it, sp = 1.5, amp = 1) { return Math.round(Math.sin(t * sp + hash(seedOf(it.u)) * 6) * amp); }
+function flick(t, it) { const s = hash(seedOf(it.u)); return 0.85 + 0.1 * Math.sin(t * 11 + s * 9) + 0.05 * Math.sin(t * 23 + s * 3); }
+
+// ---- furniture ----
+D('sofa', { name: 'โซฟา', emoji: '🛋️', cat: 'furniture', w: 32, h: 16, anchor: 'floor', surface: 8, kw: ['โซฟา', 'sofa', 'couch'],
+  draw(t, it, P) { const a = P.a1, d = shade(a, -.3), l = shade(a, .25); R(3, 0, 26, 9, a); R(3, 0, 26, 1, l); R(0, 4, 4, 10, d); R(28, 4, 4, 10, d); R(0, 4, 4, 1, a); R(28, 4, 4, 1, a);
+    R(4, 8, 24, 5, l); R(15, 8, 1, 5, a); R(0, 12, 32, 2, d); R(2, 14, 2, 2, '#3a2418'); R(28, 14, 2, 2, '#3a2418'); R(5, 3, 6, 5, P.a2); R(5, 3, 6, 1, shade(P.a2, .3)); R(21, 3, 6, 5, shade(P.a2, -.15)); P1(23, 5, '#fff3c0'); } });
+D('armchair', { name: 'เก้าอี้นวม', emoji: '💺', cat: 'furniture', w: 18, h: 18, anchor: 'floor', kw: ['เก้าอี้นวม', 'อาร์มแชร์', 'armchair'],
+  draw(t, it, P) { const a = P.a2, d = shade(a, -.3), l = shade(a, .25); R(3, 0, 12, 11, a); R(4, 1, 10, 1, l); R(0, 6, 4, 9, d); R(14, 6, 4, 9, d); R(0, 6, 4, 1, l); R(14, 6, 4, 1, l);
+    R(4, 10, 10, 4, l); R(1, 14, 16, 2, d); R(2, 16, 2, 2, '#3a2418'); R(14, 16, 2, 2, '#3a2418'); for (let y = 3; y < 9; y += 3) P1(9, y, d); } });
+D('bed', { name: 'เตียง', emoji: '🛏️', cat: 'furniture', w: 40, h: 22, anchor: 'floor', kw: ['เตียง', 'bed'],
+  draw(t, it, P) { R(0, 0, 6, 22, WOOD); R(1, 1, 4, 1, WOOD_L); circ(3, 1, 2, WOOD); P1(3, 0, METAL); R(36, 8, 4, 14, WOOD); R(4, 10, 34, 8, '#e8e0f0'); R(6, 6, 9, 5, '#fff8ff'); R(6, 6, 9, 1, '#ffffff');
+    R(14, 9, 25, 8, P.a1); R(14, 9, 25, 1, shade(P.a1, .3)); for (let x = 16; x < 38; x += 5) { P1(x, 12, P.a2); P1(x + 2, 14, shade(P.a2, .3)); } R(14, 17, 25, 1, shade(P.a1, -.3)); R(4, 18, 34, 2, WOOD_D); R(5, 20, 2, 2, WOOD_D); R(35, 20, 2, 2, WOOD_D); } });
+D('bookshelf', { name: 'ชั้นหนังสือ', emoji: '📚', cat: 'furniture', w: 22, h: 34, anchor: 'floor', kw: ['ชั้นวางหนังสือ', 'ชั้นหนังสือ', 'ตู้หนังสือ', 'ชั้นวาง', 'bookshelf', 'bookcase', 'shelf'],
+  draw(t, it, P) { R(0, 0, 22, 34, WOOD_D); R(0, 0, 22, 2, WOOD_L); R(1, 2, 20, 31, '#2e1a10'); const s = seedOf(it.u), cols = ['#c0504f', '#4f7ac0', '#e0b040', '#5aa86a', '#9a5ac0', '#e07aa8', '#e8e0d0'];
+    for (let sh = 0; sh < 4; sh++) { const by = 9 + sh * 8; R(1, by, 20, 1, WOOD); let x = 2; let k = 0; while (x < 20) { const bw = 1 + (hash(s + sh * 9 + k) * 2 | 0), bh = 4 + (hash(s + k * 3 + sh) * 3 | 0); if (x + bw > 20) break;
+      if (hash(s + k + sh * 5) > .88) { x += 2; k++; continue; } const c = cols[(hash(s * 2 + k + sh) * 7) | 0]; R(x, by - bh, bw, bh, c); P1(x, by - bh + 1, shade(c, .4)); x += bw; k++; } }
+    const g = .5 + .5 * Math.sin(t * 2 + s); if (g > .6) { P1(18, 14, '#fff6a8'); } R(0, 32, 22, 2, WOOD); } });
+D('table_round', { name: 'โต๊ะกลม', emoji: '🪵', cat: 'furniture', w: 20, h: 14, anchor: 'floor', surface: 1, kw: ['โต๊ะกลม', 'โต๊ะ', 'table'],
+  draw(t, it, P) { ell(10, 2, 10, 2, WOOD); R(1, 1, 18, 1, WOOD_L); R(0, 3, 20, 2, P.cloth || '#e8d8f0'); for (let x = 1; x < 20; x += 3) P1(x, 5, P.cloth ? shade(P.cloth, -.2) : '#c8b0d8'); R(9, 5, 2, 8, WOOD_D); R(5, 13, 10, 1, WOOD_D); } });
+D('desk', { name: 'โต๊ะทำงาน', emoji: '🗄️', cat: 'furniture', w: 28, h: 16, anchor: 'floor', surface: 0, kw: ['โต๊ะทำงาน', 'โต๊ะเขียนหนังสือ', 'desk'],
+  draw(t, it, P) { R(0, 0, 28, 3, WOOD); R(0, 0, 28, 1, WOOD_L); R(1, 3, 2, 13, WOOD_D); R(16, 3, 11, 13, WOOD_D); R(17, 5, 9, 4, WOOD); R(17, 10, 9, 4, WOOD); P1(21, 7, METAL); P1(21, 12, METAL); R(3, 3, 13, 2, WOOD_D); } });
+D('cabinet', { name: 'ตู้ลิ้นชัก', emoji: '🗃️', cat: 'furniture', w: 18, h: 20, anchor: 'floor', surface: 0, kw: ['ตู้ลิ้นชัก', 'ลิ้นชัก', 'ตู้', 'cabinet', 'dresser'],
+  draw(t, it, P) { R(0, 0, 18, 2, WOOD_L); R(1, 2, 16, 16, WOOD); for (let i = 0; i < 3; i++) { R(2, 3 + i * 5, 14, 4, WOOD_L); R(2, 6 + i * 5, 14, 1, WOOD_D); P1(8, 4 + i * 5, METAL); P1(9, 4 + i * 5, METAL); } R(2, 18, 2, 2, WOOD_D); R(14, 18, 2, 2, WOOD_D); } });
+D('rug', { name: 'พรม', emoji: '🟣', cat: 'furniture', w: 46, h: 10, anchor: 'floor', layer: 0, shadow: false, kw: ['พรม', 'rug', 'carpet'],
+  draw(t, it, P) { ell(23, 5, 22, 4, shade(P.a2, -.25)); ell(23, 5, 20, 3, P.a2); ell(23, 5, 14, 2, shade(P.a2, .2)); ell(23, 5, 7, 1, shade(P.a2, .4)); for (let x = 3; x < 44; x += 4) { P1(x, 5, '#fff3c0'); } for (let x = 6; x < 41; x += 3) P1(x, 9, shade(P.a2, -.4)); } });
+D('counter', { name: 'เคาน์เตอร์ชา', emoji: '🍵', cat: 'furniture', w: 36, h: 20, anchor: 'floor', surface: 0, kw: ['เคาน์เตอร์', 'บาร์', 'counter', 'bar'],
+  draw(t, it, P) { R(0, 0, 36, 3, '#d8c0a0'); R(0, 0, 36, 1, '#f0e0c8'); R(1, 3, 34, 17, WOOD); for (let x = 3; x < 34; x += 6) R(x, 5, 4, 12, WOOD_D); R(1, 3, 34, 1, WOOD_D); R(0, 18, 36, 2, WOOD_D); for (let x = 2; x < 35; x += 8) P1(x, 4, P.a1); } });
+D('stool', { name: 'เก้าอี้', emoji: '🪑', cat: 'furniture', w: 8, h: 11, anchor: 'floor', kw: ['เก้าอี้', 'สตูล', 'stool', 'chair'],
+  draw(t, it, P) { R(0, 0, 8, 2, P.a1); R(0, 0, 8, 1, shade(P.a1, .3)); R(1, 2, 1, 9, WOOD_D); R(6, 2, 1, 9, WOOD_D); R(1, 7, 6, 1, WOOD_D); } });
+
+// ---- decor ----
+D('cat', { name: 'แมว', emoji: '🐱', cat: 'decor', w: 13, h: 10, anchor: 'surface', kw: ['แมว', 'เหมียว', 'cat', 'kitty'],
+  draw(t, it, P) { const s = seedOf(it.u), cols = ['#2a2438', '#e39b4a', '#d8d0c8', '#8a8a9e'], c = cols[s % 4], d = shade(c, c === '#2a2438' ? .15 : -.25);
+    for (let i = 0; i < 6; i++) { const x = 2 - Math.round(Math.sin(t * 2.4 + s + i * .5) * i * .45), y = 8 - i; P1(x, y, d); if (i === 5) P1(x + 1, y, d); }
+    ell(5, 7, 4, 2, c); R(2, 8, 7, 2, c); circ(9, 4, 3, c); P1(7, 0, c); R(7, 1, 2, 1, c); P1(11, 0, c); R(10, 1, 2, 1, c); P1(7, 1, '#f08aa0'); P1(11, 1, '#f08aa0');
+    const blink = ((t * 1000 + s * 97) % 4200) < 160, eye = c === '#2a2438' ? '#ffe066' : '#2a2030'; if (blink) { R(7, 4, 1, 1, d); R(10, 4, 1, 1, d); } else { P1(7, 4, eye); P1(10, 4, eye); }
+    P1(9, 5, '#f08aa0'); R(6, 9, 1, 1, d); R(9, 9, 1, 1, d); if (s % 2) { P1(8, 6, P.a1); P1(9, 6, P.a1); P1(10, 6, P.a1); } } });
+D('owl', { name: 'นกฮูก', emoji: '🦉', cat: 'decor', w: 9, h: 11, anchor: 'surface', kw: ['นกฮูก', 'ฮูก', 'owl'],
+  draw(t, it, P) { const s = seedOf(it.u); ell(4, 6, 4, 4, '#8a6a4a'); ell(4, 7, 2, 3, '#d8c0a0'); P1(1, 1, '#8a6a4a'); P1(7, 1, '#8a6a4a'); R(1, 2, 7, 2, '#8a6a4a');
+    const bl = ((t * 1000 + s * 50) % 3800) < 150; circ(2, 4, 1, '#fff8e0'); circ(6, 4, 1, '#fff8e0'); if (!bl) { P1(2, 4, '#1a1020'); P1(6, 4, '#1a1020'); } else { R(1, 4, 3, 1, '#6a4a30'); R(5, 4, 3, 1, '#6a4a30'); }
+    P1(4, 5, '#e0a030'); R(2, 10, 2, 1, '#e0a030'); R(5, 10, 2, 1, '#e0a030'); } });
+D('books_stack', { name: 'กองหนังสือ', emoji: '📖', cat: 'decor', w: 9, h: 7, anchor: 'surface', kw: ['กองหนังสือ', 'หนังสือ', 'books'],
+  draw(t, it, P) { R(0, 5, 9, 2, '#4f7ac0'); R(1, 3, 7, 2, '#c0504f'); R(0, 1, 8, 2, '#e0b040'); R(0, 1, 1, 2, '#f0e0a0'); R(2, 0, 4, 1, '#5aa86a'); P1(8, 6, '#fff'); } });
+D('magic_book', { name: 'หนังสือเวทลอยได้', emoji: '📕', cat: 'decor', w: 11, h: 11, anchor: 'surface', kw: ['หนังสือเวท', 'ตำราเวท', 'คัมภีร์', 'spellbook', 'grimoire', 'magic book'],
+  draw(t, it, P) { const s = seedOf(it.u), b = Math.round(Math.sin(t * 2 + s) * 1.5); R(1, 3 + b, 4, 4, '#f0e6d0'); R(6, 3 + b, 4, 4, '#f0e6d0'); R(5, 3 + b, 1, 5, '#7a2a4a'); R(0, 7 + b, 11, 1, '#7a2a4a');
+    for (let y = 4; y < 7; y++) { P1(2, y + b, '#8a8aa8'); P1(8, y + b, '#8a8aa8'); } for (let i = 0; i < 3; i++) { const ph = (t * .8 + i / 3 + s) % 1; P1(3 + i * 2 + Math.sin(ph * 6) * 1, 2 + b - ph * 3, ph < .7 ? '#fff6a8' : '#c9a0ff'); }
+    R(4, 10, 3, 1, 'rgba(0,0,0,.3)'); },
+  glows(t, it) { return [{ x: 5, y: 4, r: 10, c: '#c9a0ff', i: .5 }]; } });
+D('crystal_ball', { name: 'ลูกแก้ววิเศษ', emoji: '🔮', cat: 'decor', w: 9, h: 10, anchor: 'surface', kw: ['ลูกแก้ว', 'คริสตัล', 'crystal ball', 'crystal'],
+  draw(t, it, P) { const g = .5 + .5 * Math.sin(t * 2.2 + seedOf(it.u)); circ(4, 4, 4, '#6a4ab8'); circ(4, 4, 3, g > .5 ? '#a888ff' : '#8a6ae0'); P1(3, 2, '#ffffff'); P1(5, 5, '#e0d0ff'); R(1, 8, 7, 2, METAL); R(2, 8, 5, 1, METAL_D); },
+  glows(t, it) { return [{ x: 4, y: 4, r: 12 + Math.sin(t * 2.2 + seedOf(it.u)) * 2, c: '#a888ff', i: .7 }]; } });
+D('teaset', { name: 'ชุดน้ำชา', emoji: '🫖', cat: 'decor', w: 14, h: 12, anchor: 'surface', kw: ['ชุดน้ำชา', 'กาน้ำชา', 'ถ้วยชา', 'น้ำชา', 'teapot', 'tea set', 'tea'],
+  draw(t, it, P) { const c = '#f4ecf8', d = '#c8b8d8'; ell(4, 8, 4, 3, c); R(1, 10, 7, 1, d); R(3, 4, 3, 1, d); P1(4, 3, P.a1); R(8, 7, 2, 1, c); P1(10, 6, c); R(-0, 7, 1, 2, c); P1(4, 8, P.a1); P1(5, 8, P.a1);
+    R(10, 9, 4, 2, c); R(10, 11, 4, 1, d); P1(14, 9, c);
+    for (let i = 0; i < 4; i++) { const ph = (t * .6 + i * .25) % 1, x = 11 + Math.round(Math.sin(ph * 7 + i) * 1), y = 8 - ph * 8; P1(x, y, `rgba(255,255,255,${.6 * (1 - ph)})`); }
+    for (let i = 0; i < 3; i++) { const ph = (t * .5 + i * .33 + .1) % 1; P1(10 + Math.round(Math.sin(ph * 6 + i)), 5 - ph * 6, `rgba(255,255,255,${.5 * (1 - ph)})`); } } });
+D('telescope', { name: 'กล้องดูดาว', emoji: '🔭', cat: 'decor', w: 18, h: 22, anchor: 'floor', kw: ['กล้องดูดาว', 'กล้องโทรทรรศน์', 'telescope'],
+  draw(t, it, P) { line(9, 12, 3, 21, WOOD_D); line(9, 12, 15, 21, WOOD_D); line(9, 12, 9, 21, WOOD_D); for (let i = 0; i < 12; i++) { R(3 + i, 12 - i * .8, 3, 3, i < 4 ? METAL_D : METAL); } R(14, 1, 4, 4, METAL_D); P1(16, 2, '#cfe8ff'); R(7, 10, 4, 3, WOOD); } });
+D('globe', { name: 'ลูกโลก', emoji: '🌍', cat: 'decor', w: 10, h: 13, anchor: 'surface', kw: ['ลูกโลก', 'globe'],
+  draw(t, it, P) { circ(5, 5, 4, '#3a6ac0'); const o = Math.floor(t * 2) % 8; for (let y = -3; y <= 3; y++) for (let x = -3; x <= 3; x++) if (x * x + y * y < 14 && hash(((x + o + 8) % 8) * 5 + y * 13) > .6) P1(5 + x, 5 + y, '#5aa86a');
+    line(1, 1, 9, 9, METAL_D); R(4, 10, 2, 2, METAL); R(2, 12, 6, 1, METAL_D); } });
+D('cauldron', { name: 'หม้อปรุงยา', emoji: '⚗️', cat: 'decor', w: 20, h: 18, anchor: 'floor', kw: ['หม้อปรุงยา', 'หม้อต้มยา', 'หม้อ', 'cauldron'],
+  draw(t, it, P) { const g = P.potion || '#6aff8a'; ell(10, 11, 9, 6, '#2a2a3a'); ell(10, 6, 9, 2, '#3a3a4e'); ell(10, 6, 8, 1, g); for (let i = 0; i < 5; i++) { const ph = (t * .9 + i * .21) % 1; circ(4 + i * 3, 5 - ph * 9, ph < .5 ? 1 : 0, shade(g, .3)); }
+    R(4, 16, 2, 2, '#2a2a3a'); R(14, 16, 2, 2, '#2a2a3a'); P1(3, 10, '#4a4a60'); for (let x = 5; x < 16; x += 2) { const fl = Math.sin(t * 12 + x) > 0; P1(x, 17, fl ? '#ff9a3a' : '#ffd060'); } },
+  glows(t, it, P) { return [{ x: 10, y: 6, r: 16 + Math.sin(t * 3) * 2, c: P.potion || '#6aff8a', i: .8 }]; } });
+D('potion_shelf', { name: 'ชั้นขวดยา', emoji: '🧪', cat: 'decor', w: 26, h: 14, anchor: 'wall', kw: ['ชั้นขวดยา', 'ขวดยา', 'ยาวิเศษ', 'potion', 'potions'],
+  draw(t, it, P) { R(0, 11, 26, 2, WOOD); R(0, 11, 26, 1, WOOD_L); R(2, 13, 2, 1, WOOD_D); R(22, 13, 2, 1, WOOD_D); const cs = ['#ff6a9a', '#6affb0', '#6ac8ff', '#ffd06a', '#c86aff'];
+    for (let i = 0; i < 5; i++) { const x = 1 + i * 5, c = cs[i], hh = 4 + (i % 3); R(x, 11 - hh, 4, hh, c); R(x + 1, 11 - hh - 2, 2, 2, '#e0e0f0'); P1(x + 1, 11 - hh, shade(c, .5)); const ph = (t * .7 + i * .3) % 1; P1(x + 1 + (i % 2), 10 - ph * (hh - 1), '#ffffff'); } },
+  glows(t, it) { return [{ x: 13, y: 7, r: 14, c: '#c86aff', i: .45 }]; } });
+D('painting', { name: 'ภาพวาดดวงจันทร์', emoji: '🖼️', cat: 'decor', w: 18, h: 14, anchor: 'wall', kw: ['ภาพวาด', 'กรอบรูป', 'รูปภาพ', 'รูป', 'painting', 'picture', 'frame'],
+  draw(t, it, P) { R(0, 0, 18, 14, METAL_D); R(1, 1, 16, 12, METAL); R(2, 2, 14, 10, '#1a1a4a'); circ(11, 5, 2, '#fff1c0'); R(2, 9, 14, 3, '#1f3a5a'); for (let x = 2; x < 16; x += 3) P1(x, 9, '#3a5a8a'); P1(5, 4, '#fff'); P1(8, 3, '#fff'); } });
+D('clock', { name: 'นาฬิกาลูกตุ้ม', emoji: '🕰️', cat: 'decor', w: 11, h: 22, anchor: 'wall', kw: ['นาฬิกา', 'clock'],
+  draw(t, it, P) { R(1, 0, 9, 22, WOOD_D); R(2, 1, 7, 20, WOOD); circ(5, 5, 3, '#f4ecd8'); const a = t * .5; line(5, 5, 5 + Math.round(Math.cos(a) * 2), 5 + Math.round(Math.sin(a) * 2), '#2a1a10'); P1(5, 3, '#2a1a10');
+    R(3, 10, 5, 10, '#2e1a10'); const sw = Math.round(Math.sin(t * 3) * 2); line(5, 10, 5 + sw, 16, METAL); circ(5 + sw, 17, 1, METAL); } });
+D('star_mobile', { name: 'โมบายดาว', emoji: '⭐', cat: 'decor', w: 18, h: 20, anchor: 'ceiling', kw: ['โมบายดาว', 'โมบาย', 'ดาวแขวน', 'mobile'],
+  draw(t, it, P) { R(8, 0, 1, 5, '#c8b8a0'); const a = Math.sin(t * 1.2 + seedOf(it.u)) * 1.5; R(1 + a, 5, 16, 1, METAL); const hangs = [[2, 9], [8, 14], [15, 10]];
+    for (const [x, l] of hangs) { const xx = Math.round(x + a), sx = xx + Math.round(Math.sin(t * 2 + x) * 1); line(xx, 6, sx, 5 + l, '#c8b8a0'); const y = 6 + l, c = x === 8 ? '#fff1c0' : '#ffd06a'; P1(sx, y - 1, c); R(sx - 1, y, 3, 1, c); P1(sx, y + 1, c); if (x === 8) { circ(sx, y, 1, c); } } },
+  glows(t) { return [{ x: 9, y: 18, r: 8, c: '#ffe08a', i: .3 }]; } });
+D('jar_fireflies', { name: 'โหลหิ่งห้อย', emoji: '✨', cat: 'decor', w: 8, h: 10, anchor: 'surface', kw: ['โหลหิ่งห้อย', 'หิ่งห้อย', 'firefly', 'fireflies'],
+  draw(t, it, P) { R(1, 0, 6, 2, WOOD); R(0, 2, 8, 8, 'rgba(180,220,255,.25)'); R(0, 2, 1, 8, '#9ab8d0'); R(7, 2, 1, 8, '#9ab8d0'); R(0, 9, 8, 1, '#9ab8d0'); const s = seedOf(it.u);
+    for (let i = 0; i < 4; i++) { const x = 2 + Math.round((Math.sin(t * 1.3 + i * 2 + s) + 1) * 1.8), y = 3 + Math.round((Math.cos(t * 1.1 + i * 3) + 1) * 2.5); if (twinkle(t, i * .3 + s, 4) > .25) P1(x, y, '#e8ff7a'); } },
+  glows(t, it) { return [{ x: 4, y: 6, r: 12 * flick(t, it), c: '#d8ff6a', i: .6 }]; } });
+
+// ---- lights ----
+D('lantern', { name: 'โคมไฟแขวน', emoji: '🏮', cat: 'light', w: 11, h: 24, anchor: 'ceiling', kw: ['โคมไฟแขวน', 'โคมแขวน', 'โคมไฟ', 'โคม', 'ตะเกียง', 'lantern', 'lanterns'],
+  draw(t, it, P) { const dx = Math.round(Math.sin(t * 1.7 + seedOf(it.u)) * 2), L = 11; line(5, 0, 5 + dx, L, '#4a3a2a'); const x = dx, f = flick(t, it), gc = f > .9 ? '#ffe9a0' : '#ffcf6a';
+    R(x + 3, L, 5, 1, METAL_D); R(x + 2, L + 1, 7, 1, METAL); R(x + 2, L + 2, 7, 8, gc); R(x + 2, L + 2, 1, 8, METAL_D); R(x + 8, L + 2, 1, 8, METAL_D); R(x + 5, L + 2, 1, 8, rgba(METAL_D, .7)); R(x + 3, L + 4, 1, 3, '#fff8d8');
+    R(x + 2, L + 10, 7, 1, METAL); R(x + 4, L + 11, 3, 1, METAL_D); P1(x + 5, L + 12, P.a1); },
+  glows(t, it) { const dx = Math.round(Math.sin(t * 1.7 + seedOf(it.u)) * 2); return [{ x: 5 + dx, y: 16, r: 26 * flick(t, it), c: '#ffc86a', i: 1 }]; } });
+D('string_lights', { name: 'ไฟประดับสาย', emoji: '🎇', cat: 'light', w: 64, h: 12, anchor: 'ceiling', kw: ['ไฟประดับสาย', 'ไฟประดับ', 'ไฟสาย', 'ไฟกระพริบ', 'ไฟดวงเล็ก', 'string lights', 'fairy lights', 'fairy light', 'lights'],
+  draw(t, it, P) { const sw = Math.sin(t * 1.1 + seedOf(it.u)) * .8, cs = ['#ffd166', '#ff8fb8', '#7ad8ff', '#a8ff8a', '#d0a0ff'];
+    for (let x = 0; x < 64; x++) { const u = x / 63, y = 1 + 8 * 4 * u * (1 - u) + sw * 4 * u * (1 - u); P1(x, y, '#3a2e2a'); if (x % 6 === 3) { const on = twinkle(t, x * .13, 3) > .3, c = cs[(x / 6 | 0) % 5]; R(x, y + 1, 2, 2, on ? c : shade(c, -.5)); } } },
+  glows(t, it) { const out = []; const sw = Math.sin(t * 1.1 + seedOf(it.u)) * .8; for (let x = 3; x < 64; x += 12) { const u = x / 63; out.push({ x, y: 3 + 8 * 4 * u * (1 - u) + sw * 4 * u * (1 - u), r: 10, c: '#ffd0a0', i: .5 * (twinkle(t, x * .13, 3) > .3 ? 1 : .4) }); } return out; } });
+D('floor_lamp', { name: 'โคมไฟตั้งพื้น', emoji: '🪔', cat: 'light', w: 12, h: 32, anchor: 'floor', kw: ['โคมไฟตั้งพื้น', 'โคมตั้งพื้น', 'floor lamp', 'lamp'],
+  draw(t, it, P) { const c = P.lamp || '#f0c070'; R(2, 0, 8, 2, shade(c, -.2)); R(1, 2, 10, 6, c); R(0, 8, 12, 1, shade(c, -.25)); R(3, 3, 2, 3, '#fff2c8'); R(5, 9, 2, 20, METAL_D); R(3, 29, 6, 2, METAL); R(2, 31, 8, 1, METAL_D); R(4, 8, 4, 1, '#fff8d8'); },
+  glows(t, it) { return [{ x: 6, y: 9, r: 26 * flick(t, it), c: '#ffd08a', i: 1 }]; } });
+D('candles', { name: 'เทียนหอม', emoji: '🕯️', cat: 'light', w: 11, h: 10, anchor: 'surface', kw: ['เทียนหอม', 'เทียน', 'candle', 'candles'],
+  draw(t, it, P) { const hs = [5, 7, 4]; for (let i = 0; i < 3; i++) { const x = 1 + i * 4, h = hs[i]; R(x, 10 - h, 2, h, '#f4ecd8'); P1(x, 10 - h, '#fff'); const f = Math.sin(t * 13 + i * 2) > 0; P1(x + (f ? 0 : 1), 8 - h, '#ffd060'); P1(x, 9 - h, '#ff9a3a'); P1(x + 1, 9 - h, f ? '#fff2a0' : '#ffd060'); } },
+  glows(t, it) { return [{ x: 5, y: 3, r: 16 * flick(t, it), c: '#ffb050', i: .8 }]; } });
+D('moon_lamp', { name: 'โคมดวงจันทร์', emoji: '🌕', cat: 'light', w: 10, h: 12, anchor: 'surface', kw: ['โคมไฟดวงจันทร์', 'โคมดวงจันทร์', 'moon lamp'],
+  draw(t, it, P) { circ(5, 4, 4, '#fff0c0'); P1(3, 3, '#e8d49a'); P1(6, 5, '#e8d49a'); P1(4, 6, '#e8d49a'); R(2, 9, 6, 1, WOOD_L); R(1, 10, 8, 2, WOOD); },
+  glows(t, it) { return [{ x: 5, y: 4, r: 18 + Math.sin(t * 1.5) * 1.5, c: '#fff0c0', i: .8 }]; } });
+D('fireplace', { name: 'เตาผิง', emoji: '🔥', cat: 'light', w: 30, h: 28, anchor: 'floor', surface: 0, kw: ['เตาผิง', 'fireplace'],
+  draw(t, it, P) { R(0, 0, 30, 3, WOOD); R(0, 0, 30, 1, WOOD_L); R(2, 3, 26, 25, '#6a5a6a'); for (let y = 4; y < 27; y += 4) for (let x = 2 + ((y / 4) & 1) * 3; x < 27; x += 6) R(x, y, 5, 3, '#7a6a7a');
+    R(7, 10, 16, 18, '#1a1018'); ell(15, 10, 8, 3, '#1a1018'); R(8, 25, 14, 2, '#4a2a1a');
+    for (let x = 9; x < 21; x++) { const h = 4 + Math.round(3 + Math.sin(t * 9 + x * 1.7) * 2 + Math.sin(t * 5.3 + x) * 1.5) * (x > 10 && x < 19 ? 1.3 : .8); R(x, 25 - h, 1, h, '#e0402a'); R(x, 25 - h * .7, 1, h * .7, '#ff9a3a'); R(x, 25 - h * .35, 1, h * .35, '#ffe070'); } },
+  glows(t, it) { return [{ x: 15, y: 20, r: 34 * flick(t, it), c: '#ff9a50', i: 1 }]; } });
+D('crystal_lamp', { name: 'โคมคริสตัล', emoji: '💎', cat: 'light', w: 10, h: 16, anchor: 'wall', kw: ['โคมคริสตัล', 'ไฟคริสตัล', 'crystal lamp', 'sconce'],
+  draw(t, it, P) { R(4, 12, 2, 4, METAL_D); R(2, 11, 6, 1, METAL); const g = twinkle(t, hash(seedOf(it.u)), 1.5); const c = g > .5 ? '#9af0ff' : '#6ad0f0'; P1(5, 0, c); R(4, 1, 3, 2, c); R(3, 3, 5, 4, c); R(4, 7, 3, 2, c); P1(5, 9, c); P1(4, 3, '#ffffff'); R(6, 4, 1, 3, shade(c, -.25)); },
+  glows(t, it) { return [{ x: 5, y: 5, r: 18, c: '#8ae8ff', i: .7 }]; } });
+
+// ---- plants ----
+function pot(x, y, w, h, c = POT) { R(x, y, w, 2, shade(c, .15)); R(x + 1, y + 2, w - 2, h - 2, c); R(x + 1, y + 2, w - 2, 1, shade(c, -.25)); }
+D('potted_plant', { name: 'ต้นไม้กระถาง', emoji: '🪴', cat: 'plant', w: 12, h: 16, anchor: 'floor', kw: ['ต้นไม้กระถาง', 'กระถาง', 'ต้นไม้', 'พืช', 'plant', 'plants'],
+  draw(t, it, P) { const s = sway(t, it); circ(6 + s, 5, 4, LEAF_D); circ(4 + s, 4, 3, LEAF); circ(8 + s, 3, 3, LEAF); P1(5 + s, 2, LEAF_L); P1(9 + s, 2, LEAF_L); circ(6, 7, 3, LEAF); R(5, 8, 2, 3, LEAF_D); pot(2, 10, 8, 6); } });
+D('monstera', { name: 'มอนสเตอร่า', emoji: '🌿', cat: 'plant', w: 20, h: 28, anchor: 'floor', kw: ['มอนสเตอร่า', 'ต้นไม้ใหญ่', 'ไม้ใบ', 'ต้นใหญ่', 'monstera', 'big plant'],
+  draw(t, it, P) { const s = sway(t, it, 1.2, 1); const leaf = (x, y, r, c) => { ell(x, y, r, Math.max(2, r - 2), c); P1(x - 1, y, shade(c, -.3)); P1(x + 1, y + 1, shade(c, -.3)); P1(x, y - 1, LEAF_L); };
+    line(10, 20, 4 + s, 8, LEAF_D); line(10, 20, 15 + s, 6, LEAF_D); line(10, 20, 10 + s, 3, LEAF_D); leaf(4 + s, 8, 4, LEAF); leaf(15 + s, 6, 4, LEAF); leaf(10 + s, 3, 4, shade(LEAF, .1)); leaf(6, 15, 4, LEAF_D); leaf(14, 14, 4, LEAF); pot(4, 20, 12, 8, '#d8c0a0'); } });
+D('hanging_plant', { name: 'ต้นไม้แขวน', emoji: '🌱', cat: 'plant', w: 14, h: 24, anchor: 'ceiling', kw: ['ต้นไม้แขวน', 'ไม้แขวน', 'ไม้เลื้อย', 'hanging plant', 'vine', 'vines'],
+  draw(t, it, P) { const s = seedOf(it.u); line(7, 0, 3, 7, '#c8b8a0'); line(7, 0, 11, 7, '#c8b8a0'); R(2, 7, 10, 4, POT); R(2, 7, 10, 1, shade(POT, .2));
+    for (let v = 0; v < 3; v++) { const vx = 3 + v * 4; for (let i = 0; i < 9 + v * 2; i++) { const sw = Math.round(Math.sin(t * 1.6 + s + i * .35 + v) * i * .12); P1(vx + sw, 10 + i, i % 3 ? LEAF : LEAF_L); if (i % 3 === 1) P1(vx + sw + (i % 2 ? 1 : -1), 10 + i, LEAF_D); } } } });
+D('flowers', { name: 'แจกันดอกไม้', emoji: '💐', cat: 'plant', w: 10, h: 13, anchor: 'surface', kw: ['แจกันดอกไม้', 'ดอกไม้', 'แจกัน', 'flowers', 'flower', 'vase'],
+  draw(t, it, P) { const s = sway(t, it, 2, 1); line(5, 8, 2 + s, 3, LEAF_D); line(5, 8, 5 + s, 1, LEAF_D); line(5, 8, 8 + s, 3, LEAF_D); const fc = [P.a1, '#ffd27a', '#ff8fb8'];
+    [[2, 3], [5, 1], [8, 3]].forEach(([x, y], i) => { const c = fc[i]; P1(x + s - 1, y, c); P1(x + s + 1, y, c); P1(x + s, y - 1, c); P1(x + s, y + 1, c); P1(x + s, y, '#fff6c0'); }); R(3, 8, 5, 5, '#7ab8d8'); R(3, 8, 5, 1, '#a8d8f0'); P1(4, 10, '#c8f0ff'); } });
+D('little_tree', { name: 'ต้นไม้ประดับไฟ', emoji: '🌳', cat: 'plant', w: 22, h: 36, anchor: 'floor', kw: ['ต้นไม้ประดับไฟ', 'ต้นไม้วิเศษ', 'ต้นสน', 'tree', 'magic tree'],
+  draw(t, it, P) { const s = sway(t, it, 1, 1); R(10, 18, 3, 11, '#5a3a24'); circ(11 + s, 11, 9, LEAF_D); circ(7 + s, 9, 6, LEAF); circ(15 + s, 8, 6, LEAF); circ(11 + s, 5, 5, shade(LEAF, .12));
+    const cs = ['#ffe08a', '#ff8fb8', '#9ae8ff']; for (let i = 0; i < 9; i++) { const x = 4 + (hash(i * 3 + 1) * 15 | 0) + s, y = 3 + (hash(i * 7) * 14 | 0); if (twinkle(t, i * .17, 3) > .35) P1(x, y, cs[i % 3]); } pot(5, 28, 12, 8); },
+  glows(t, it) { return [{ x: 11, y: 10, r: 16, c: '#ffe8a0', i: .5 }]; } });
+D('cactus', { name: 'กระบองเพชร', emoji: '🌵', cat: 'plant', w: 8, h: 12, anchor: 'surface', kw: ['กระบองเพชร', 'แคคตัส', 'cactus'],
+  draw(t, it, P) { R(3, 1, 3, 7, '#5aa86a'); R(1, 3, 1, 3, '#5aa86a'); R(1, 5, 2, 1, '#5aa86a'); R(6, 2, 1, 3, '#5aa86a'); R(6, 4, 1, 1, '#5aa86a'); P1(4, 2, LEAF_L); P1(4, 0, '#ff8fb8'); pot(1, 8, 7, 4); } });
+D('glow_mushroom', { name: 'เห็ดเรืองแสง', emoji: '🍄', cat: 'plant', w: 12, h: 9, anchor: 'floor', kw: ['เห็ดเรืองแสง', 'เห็ด', 'mushroom', 'mushrooms'],
+  draw(t, it, P) { const g = twinkle(t, hash(seedOf(it.u)), 1.3), c = g > .5 ? '#7affe0' : '#4ad8c0'; R(2, 4, 2, 5, '#e0e8f0'); ell(3, 3, 3, 2, c); P1(2, 2, '#ffffff'); R(8, 2, 2, 7, '#e0e8f0'); ell(9, 2, 3, 2, shade(c, -.1)); P1(10, 1, '#ffffff'); R(5, 7, 2, 2, '#e0e8f0'); circ(6, 6, 1, c); },
+  glows(t, it) { return [{ x: 6, y: 4, r: 13 + twinkle(t, 1, 1.3) * 2, c: '#6affd8', i: .7 }]; } });
+
+// ---- windows (show the room's view) ----
+function windowItem(id, name, emoji, w, h, shape, kw) {
+  D(id, { name, emoji, cat: 'window', w, h, anchor: 'wall', layer: 1, kw,
+    draw(t, it, P, room) { const fc = P.frame || WOOD, fl = shade(fc, .25), fd = shade(fc, -.3); const gw = w - 4, gh = h - 6; const src = drawViewInto(room ? room.view : 'moon', gw, gh, t, seedOf(room ? room.id : 'x') % 50);
+      let mask; if (shape === 'round') { const r = gw / 2; mask = (y) => { const dy = y - r + .5; const ww = Math.sqrt(Math.max(0, r * r - dy * dy)); return ww < .5 ? null : [Math.round(r - ww), Math.round(r + ww)]; }; }
+      else if (shape === 'arch') { const r = gw / 2; mask = (y) => { if (y >= r) return [0, gw]; const dy = r - y - .5; const ww = Math.sqrt(Math.max(0, r * r - dy * dy)); return [Math.round(r - ww), Math.round(r + ww)]; }; }
+      else mask = () => [0, gw];
+      // frame: draw mask expanded by 2px in frame colour, then the glass
+      const big = (y) => { const m = mask(Math.min(gh - 1, Math.max(0, y))); return m; };
+      for (let y = -2; y < gh + 2; y++) { const m = big(y < 0 ? 0 : y >= gh ? gh - 1 : y); if (!m) continue; R(m[0], y + 2, m[1] - m[0] + 4, 1, y < 0 ? fl : fc); }
+      maskBlit(src, 2, 2, gw, gh, mask);
+      if (shape === 'round') { R(2 + gw / 2 - 1, 2, 1, gh, fd); R(2, 2 + gh / 2 - 1, gw, 1, fd); }
+      else if (shape === 'arch') { R(2 + gw / 2 - 1, 2 + gw / 2, 1, gh - gw / 2, fd); R(2, 2 + gh * .55, gw, 1, fd); }
+      else { R(2 + gw / 2 - 1, 2, 2, gh, fd); R(2, 2 + gh / 2, gw, 1, fd); const cc = P.a2, cd = shade(P.a2, -.3); R(0, 0, w, 2, METAL_D);
+        for (let y = 2; y < h - 2; y++) { const k = Math.round(1 + (y / h) * 3 + Math.sin(t * 1.2 + y * .3) * .4); R(0, y, 3 + k, 1, y % 3 ? cc : cd); R(w - 3 - k, y, 3 + k, 1, y % 3 ? cc : cd); } }
+      R(-1, h - 3, w + 2, 3, fl); R(-1, h - 1, w + 2, 1, fd); },
+    glows(t, it) { return [{ x: w / 2, y: h / 2, r: Math.max(w, h) * .8, c: '#a8c0ff', i: .55 }]; } });
+}
+windowItem('win_round', 'หน้าต่างกลม', '⭕', 28, 30, 'round', ['หน้าต่างกลม', 'round window']);
+windowItem('win_arch', 'หน้าต่างโค้ง', '🚪', 26, 38, 'arch', ['หน้าต่างโค้ง', 'arch window']);
+windowItem('win_big', 'หน้าต่างบานใหญ่', '🪟', 46, 32, 'rect', ['หน้าต่างบานใหญ่', 'หน้าต่างใหญ่', 'หน้าต่าง', 'window', 'big window']);
+
+// ======== NEW THEME PACKS: 🏳️‍🌈 Pride & 🎧 Chill lounge ========
+const PR = ['#e8504f', '#f0903c', '#f4d84a', '#4fb860', '#4a88e0', '#8a5ac8'];                 // flag stripes
+const PRp = ['#ff8fa8', '#ffb07a', '#ffe58a', '#9ae8a0', '#8ac8ff', '#c8a0ff'];                // pastel rainbow
+const HEART = ['..###...###..', '.#####.#####.', '#############', '#############', '#############', '.###########.', '..#########..', '...#######...', '....#####....', '.....###.....', '......#......'];
+/* neon sign from a '#'-bitmap: bright edge, dim fill, soft halo ring. dimFn(x,y) -> true when that cell flickers off */
+function neonBmp(rows, c, dimFn, ox = 1, oy = 1) { const H = rows.length, Wd = rows[0].length, on = (x, y) => x >= 0 && y >= 0 && y < H && x < Wd && rows[y][x] === '#';
+  for (let y = -1; y <= H; y++) for (let x = -1; x <= Wd; x++) { if (on(x, y)) { const edge = !on(x - 1, y) || !on(x + 1, y) || !on(x, y - 1) || !on(x, y + 1), dim = dimFn && dimFn(x, y);
+      P1(ox + x, oy + y, dim ? shade(c, -.6) : edge ? shade(c, .55) : shade(c, -.08)); } else if (on(x - 1, y) || on(x + 1, y) || on(x, y - 1) || on(x, y + 1)) P1(ox + x, oy + y, rgba(c, dimFn && dimFn(x, y) ? .08 : .3)); } }
+function neonOn(t, it, k = 0) { return Math.sin(t * 2.3 + hash(seedOf(it.u)) * 9 + k * 5) > -.9 && Math.sin(t * 17 + k) > -.97; }
+const GLYPH = { c: ['.###', '#...', '#...', '#...', '.###'], h: ['#..#', '#..#', '####', '#..#', '#..#'], i: ['###', '.#.', '.#.', '.#.', '###'], l: ['#...', '#...', '#...', '#...', '####'] };
+function textRows(word) { const rows = ['', '', '', '', ''], starts = []; let x = 0; for (const ch of word) { const g = GLYPH[ch]; starts.push(x); for (let r = 0; r < 5; r++) rows[r] += g[r] + '.'; x += g[0].length + 1; } return { rows: rows.map(r => r.slice(0, -1)), starts }; }
+function crescentRows(n = 12) { const rows = []; for (let y = 0; y < n; y++) { let s = ''; for (let x = 0; x < n; x++) s += (Math.hypot(x - 5.5, y - 5.5) <= 5.6 && Math.hypot(x - 8, y - 4) > 4.6) ? '#' : '.'; rows.push(s); } return rows; }
+function heartMini(x, y, c) { P1(x, y, c); P1(x + 2, y, c); R(x, y + 1, 3, 1, c); P1(x + 1, y + 2, c); }
+
+// ---- 🏳️‍🌈 Pride pack ----
+D('pride_flag', { name: 'ธงสายรุ้ง', emoji: '🏳️‍🌈', cat: 'decor', w: 33, h: 25, anchor: 'wall', kw: ['ธงสายรุ้ง', 'ธงไพรด์', 'ธงพราวด์', 'pride flag', 'rainbow flag', 'ธง', 'flag'],
+  draw(t, it, P) { R(0, 0, 2, 25, WOOD_D); R(0, 0, 1, 25, WOOD_L); circ(1, 0, 1, METAL);
+    for (let x = 0; x < 29; x++) { const ph = Math.sin(t * 3.2 + x * .35), off = Math.round(ph * (.4 + x / 29 * 1.4)); for (let i = 0; i < 6; i++) R(3 + x, 2 + off + i * 3, 1, 3, ph > .6 ? shade(PR[i], .18) : ph < -.6 ? shade(PR[i], -.18) : PR[i]); } },
+  glows(t) { return [{ x: 16, y: 12, r: 16, c: '#ffd0e8', i: .2 }]; } });
+D('bunting', { name: 'ธงราวสายรุ้ง', emoji: '🎏', cat: 'decor', w: 72, h: 20, anchor: 'ceiling', kw: ['ธงราว', 'ธงประดับ', 'bunting', 'banner', 'pennant'],
+  draw(t, it, P) { const sw = Math.sin(t * 1.3 + seedOf(it.u)) * 1.2, sag = u => 1 + 8 * 4 * u * (1 - u) + sw * 4 * u * (1 - u); for (let x = 0; x < 72; x++) P1(x, sag(x / 71), '#6a5a70');
+    for (let k = 0; k < 9; k++) { const x = 3 + k * 7.6, y = sag(x / 71) + 1, c = PRp[k % 6], wob = Math.round(Math.sin(t * 2.4 + k) * .8); for (let r = 0; r < 7; r++) { const ww = Math.max(1, 6 - Math.round(r * .9)); R(x + (6 - ww) / 2 + wob * (r / 7), y + r, ww, 1, r === 0 ? shade(c, .25) : c); } } } });
+D('neon_heart', { name: 'ป้ายนีออนหัวใจ', emoji: '💗', cat: 'light', w: 15, h: 13, anchor: 'wall', kw: ['หัวใจนีออน', 'ป้ายหัวใจ', 'neon heart', 'หัวใจ', 'heart'],
+  draw(t, it, P) { const on = neonOn(t, it); neonBmp(HEART, '#ff4f9a', on ? null : () => true); },
+  glows(t, it) { return [{ x: 7.5, y: 6.5, r: 24, c: '#ff4f9a', i: neonOn(t, it) ? 1 : .2 }]; } });
+D('neon_rainbow', { name: 'ป้ายนีออนสายรุ้ง', emoji: '🌈', cat: 'light', w: 30, h: 17, anchor: 'wall', kw: ['ป้ายสายรุ้ง', 'ป้ายนีออนสายรุ้ง', 'neon rainbow', 'rainbow sign', 'สายรุ้งนีออน'],
+  draw(t, it, P) { const cx = 15, base = 14, nc = ['#ff4f6a', '#ff9a3a', '#ffe24a', '#4ae07a', '#4aa8ff', '#b06aff']; const pulse = (x) => Math.sin(x * .5 - t * 4) > .8;
+    for (let i = 0; i < 4; i++) { const r = 13 - i * 2.4, c = nc[[0, 2, 4, 5][i]]; for (let x = -Math.round(r); x <= Math.round(r); x++) { const y = Math.sqrt(Math.max(0, r * r - x * x)); P1(cx + x, base - y, pulse(x + i * 3) ? shade(c, .5) : c); }
+      for (let yy = 0; yy <= r; yy++) { const x = Math.sqrt(Math.max(0, r * r - yy * yy)); P1(cx - x, base - yy, c); P1(cx + x, base - yy, c); } }
+    circ(3, 15, 2, '#f4f0ff'); circ(5, 15, 2, '#e4dcf8'); circ(26, 15, 2, '#f4f0ff'); circ(24, 15, 2, '#e4dcf8'); },
+  glows(t, it) { return [{ x: 15, y: 9, r: 26, c: '#c8a0ff', i: .8 }]; } });
+D('rainbow_lights', { name: 'ไฟสายรุ้ง', emoji: '🎆', cat: 'light', w: 64, h: 12, anchor: 'ceiling', kw: ['ไฟสายรุ้ง', 'rainbow lights', 'rainbow light', 'ไฟรุ้ง'],
+  draw(t, it, P) { const sw = Math.sin(t * 1.1 + seedOf(it.u)) * .8, k0 = Math.floor(t * 3); for (let x = 0; x < 64; x++) { const u = x / 63, y = 1 + 8 * 4 * u * (1 - u) + sw * 4 * u * (1 - u); P1(x, y, '#3a2e3a');
+      if (x % 5 === 2) { const idx = (x / 5 | 0), c = PRp[idx % 6], lit = (idx + k0) % 3 !== 0; R(x, y + 1, 2, 2, lit ? c : shade(c, -.55)); } } },
+  glows(t, it) { const out = [], sw = Math.sin(t * 1.1 + seedOf(it.u)) * .8, k0 = Math.floor(t * 3); for (let x = 2; x < 64; x += 10) { const u = x / 63, idx = (x / 5 | 0); out.push({ x, y: 3 + 8 * 4 * u * (1 - u) + sw * 4 * u * (1 - u), r: 10, c: PRp[idx % 6], i: ((idx + k0) % 3 !== 0) ? .55 : .15 }); } return out; } });
+D('cloud_lamp', { name: 'โคมเมฆสายรุ้ง', emoji: '☁️', cat: 'light', w: 16, h: 17, anchor: 'surface', kw: ['โคมไฟเมฆ', 'โคมเมฆ', 'cloud lamp', 'เมฆ'],
+  draw(t, it, P) { for (let i = 0; i < 6; i++) { const x = 3 + i * 2, len = 5 + Math.round(2 + Math.sin(t * 2 + i) * 2); R(x, 7, 1, len, PRp[i]); P1(x, 7 + len, '#ffffff'); }
+    ell(8, 4, 7, 3, '#e8e0f8'); circ(4, 4, 3, '#f4f0ff'); circ(12, 4, 3, '#f4f0ff'); circ(8, 2, 3, '#ffffff'); R(3, 6, 10, 1, '#c8bce8'); R(1, 15, 14, 2, '#e8d8f8'); R(1, 15, 14, 1, '#fff'); },
+  glows(t) { return [{ x: 8, y: 9, r: 18, c: hslHex(t * 40, .85, .62), i: .5 }]; } });
+D('rainbow_rug', { name: 'พรมสายรุ้ง', emoji: '🟠', cat: 'furniture', w: 46, h: 10, anchor: 'floor', layer: 0, shadow: false, kw: ['พรมสายรุ้ง', 'rainbow rug'],
+  draw(t, it, P) { for (let i = 0; i < 6; i++) ell(23, 5, 22 - i * 3, Math.max(1, Math.round(4.6 - i * .7)), PRp[i]); ell(23, 5, 3, 1, '#fff4f8'); const k = Math.floor(t * 2) % 6; for (let x = 4; x < 43; x += 5) P1(x, 5 + ((x / 5 + k) & 1), '#ffffff'); } });
+D('unicorn', { name: 'ตุ๊กตายูนิคอร์น', emoji: '🦄', cat: 'decor', w: 13, h: 15, anchor: 'surface', kw: ['ตุ๊กตายูนิคอร์น', 'ยูนิคอร์น', 'unicorn'],
+  draw(t, it, P) { const s = seedOf(it.u); for (let i = 0; i < 6; i++) P1(1 + Math.round(Math.sin(t * 3 + i * .8)), 8 + i, PRp[i]);
+    ell(6, 10, 4, 3, '#f6eeff'); R(3, 12, 2, 3, '#e8dcf8'); R(8, 12, 2, 3, '#e8dcf8'); circ(10, 6, 3, '#f6eeff'); P1(8, 2, '#f6eeff'); P1(11, 2, '#f6eeff'); P1(8, 3, '#ffb0c8');
+    line(11, 3, 12, 0, '#ffd860'); if (twinkle(t, hash(s), 2.5) > .5) { P1(12, -1, '#fff6c8'); P1(11, 0, '#fff6c8'); P1(13, 0, '#fff6c8'); }
+    for (let i = 0; i < 5; i++) P1(7 + Math.round(Math.sin(t * 2.5 + i) * .7) - (i > 2 ? 1 : 0), 3 + i, PRp[(i + 2) % 6]);
+    const bl = ((t * 1000 + s * 31) % 3500) < 150; if (bl) R(10, 6, 2, 1, '#8a7aa0'); else { P1(10, 6, '#2a2040'); P1(11, 6, '#2a2040'); } P1(10, 8, '#ff9ec0'); P1(12, 7, '#ffb0c8'); } });
+D('heart_pouf', { name: 'พูฟหัวใจ', emoji: '💖', cat: 'furniture', w: 14, h: 12, anchor: 'floor', kw: ['พูฟหัวใจ', 'เบาะหัวใจ', 'heart pouf', 'heart cushion', 'พูฟ', 'pouf'],
+  draw(t, it, P) { const on = (x, y) => y >= 0 && y < 11 && x >= 0 && x < 13 && HEART[y][x] === '#';
+    for (let y = 0; y < 11; y++) for (let x = 0; x < 13; x++) if (on(x, y)) { let c = '#ff8fb8'; if (!on(x, y + 1) || !on(x + 1, y)) c = '#d85a90'; else if ((x < 4 && y < 3) && (x + y) < 5) c = '#ffc0d8'; P1(x + .5 | 0, y + 1, c); }
+    for (let k = 0; k < 2; k++) { const ph = (t * .35 + k * .5 + hash(seedOf(it.u))) % 1; heartMini(3 + k * 6 + Math.round(Math.sin(ph * 6) * 1), -ph * 9, rgba('#ff8fb8', 1 - ph)); } } });
+D('pride_plant', { name: 'ต้นไม้กระถางสายรุ้ง', emoji: '🪴', cat: 'plant', w: 12, h: 17, anchor: 'floor', kw: ['กระถางสายรุ้ง', 'ต้นไม้สายรุ้ง', 'rainbow plant'],
+  draw(t, it, P) { const s = sway(t, it); circ(6 + s, 5, 4, LEAF_D); circ(4 + s, 4, 3, LEAF); circ(8 + s, 3, 3, LEAF); P1(5 + s, 2, LEAF_L); P1(9 + s, 2, LEAF_L); circ(6, 7, 3, LEAF); R(5, 8, 2, 3, LEAF_D);
+    R(1, 10, 10, 1, '#fff4f8'); for (let i = 0; i < 6; i++) { const k = i > 3 ? 1 : 0; R(2 + k, 11 + i, 8 - k * 2, 1, PRp[i]); } } });
+
+// ---- 🎧 Chill lounge pack ----
+D('beanbag', { name: 'บีนแบก', emoji: '🫘', cat: 'furniture', w: 22, h: 15, anchor: 'floor', kw: ['เบาะบีนแบก', 'บีนแบก', 'บีนแบ็ก', 'beanbag', 'bean bag'],
+  draw(t, it, P) { const c = ['#2fb8c8', '#c04aa8', '#e07a4a', '#6a5ad0'][seedOf(it.u) % 4], d = shade(c, -.3);
+    ell(11, 10, 10, 5, d); ell(11, 8, 9, 5, c); ell(9, 4, 4, 1, shade(c, -.15)); ell(7, 5, 3, 1, shade(c, .3)); line(11, 4, 12, 9, d); line(16, 6, 17, 11, d); P1(5, 8, shade(c, .3)); P1(6, 9, shade(c, .3)); } });
+D('low_table', { name: 'โต๊ะกระจกเตี้ย', emoji: '🪟', cat: 'furniture', w: 26, h: 10, anchor: 'floor', surface: 0, kw: ['โต๊ะเตี้ย', 'โต๊ะกระจก', 'โต๊ะกาแฟ', 'coffee table', 'low table'],
+  draw(t, it, P) { R(0, 0, 26, 2, '#8ab0d0'); R(0, 0, 26, 1, '#cfe8ff'); R(0, 2, 26, 1, '#4a6a88'); R(2, 3, 2, 7, '#2a2438'); R(22, 3, 2, 7, '#2a2438'); R(3, 7, 20, 1, '#3a3050'); const g = hslHex(180 + Math.sin(t) * 50, .8, .6); for (let x = 4; x < 22; x += 2) P1(x, 9, g); },
+  glows(t) { return [{ x: 13, y: 8, r: 15, c: hslHex(185 + Math.sin(t) * 55, .8, .6), i: .55 }]; } });
+D('speaker', { name: 'ลำโพง', emoji: '🔊', cat: 'furniture', w: 13, h: 23, anchor: 'floor', kw: ['ลำโพง', 'speaker'],
+  draw(t, it, P) { const beat = Math.pow(Math.max(0, Math.sin(t * 7.5)), 3); R(0, 0, 13, 22, '#1e1e2e'); R(0, 0, 13, 1, '#3a3a54'); R(12, 0, 1, 22, '#14141f'); circ(6, 5, 2, '#0c0c14'); circ(6, 5, 1, '#4a4a68');
+    circ(6, 15, 4, '#0c0c14'); circ(6, 15, Math.round(2 + beat * 1.4), '#34344c'); P1(6, 15, '#8a8ab0'); P1(10, 19, Math.sin(t * 7.5) > 0 ? '#2fe0e0' : '#1a8a8a'); R(1, 22, 2, 1, '#000'); R(10, 22, 2, 1, '#000'); },
+  glows(t) { return [{ x: 10, y: 19, r: 9, c: '#2fe0e0', i: .45 }]; } });
+D('record_player', { name: 'เครื่องเล่นแผ่นเสียง', emoji: '📀', cat: 'decor', w: 22, h: 16, anchor: 'surface', kw: ['เครื่องเล่นแผ่นเสียง', 'เครื่องเล่นแผ่น', 'แผ่นเสียง', 'record player', 'turntable', 'vinyl'],
+  draw(t, it, P) { R(0, 10, 22, 6, '#3a2a3e'); R(0, 10, 22, 1, '#6a5070'); R(0, 15, 22, 1, '#241a28'); R(2, 13, 1, 1, '#ff5aa8'); R(4, 13, 1, 1, '#4af0f0'); ell(10, 9, 9, 2, '#14141e'); ell(10, 8, 9, 2, '#1c1c28'); ell(10, 8, 3, 1, P.a2 === '#3a7a6a' ? '#ff5aa8' : '#ff8aa8');
+    const a = t * 3.2; for (let k = 0; k < 3; k++) { const aa = a + k * 2.1; P1(10 + Math.cos(aa) * 7, 8 + Math.sin(aa) * 1.4, '#9a9ac0'); } P1(10, 8, '#fff');
+    circ(19, 7, 1, METAL); line(19, 7, 13, 8, '#c8c8d8'); P1(12, 8, '#ffd060');
+    for (let i = 0; i < 3; i++) { const ph = (t * .45 + i / 3) % 1, x = 6 + i * 4 + Math.sin(ph * 7 + i) * 1.5, y = 7 - ph * 8; const c = rgba(['#7af0ff', '#ff8aff', '#ffe066'][i], 1 - ph); P1(x, y, c); P1(x + 1, y, c); P1(x + 1, y - 1, c); P1(x + 1, y - 2, c); } },
+  glows(t) { return [{ x: 10, y: 8, r: 10, c: '#ff8aa8', i: .3 }]; } });
+D('lava_lamp', { name: 'ลาวาแลมป์', emoji: '🫧', cat: 'light', w: 9, h: 17, anchor: 'surface', kw: ['ลาวาแลมป์', 'ลาวาแลมป', 'โคมลาวา', 'lava lamp', 'ลาวา', 'lava'],
+  draw(t, it, P) { const s = hash(seedOf(it.u)) * 6, liq = '#4a1f8a', bl = '#ff7ac0'; R(3, 0, 3, 2, METAL); for (let y = 2; y < 12; y++) { const hw = 2 + Math.round((y - 2) * .3); R(4 - hw + 1, y, hw * 2 + 1 - 1, 1, liq); R(4 - hw + 1, y, 1, 1, '#7a5ac0'); }
+    for (let k = 0; k < 3; k++) { const y = 3 + (Math.sin(t * .8 + k * 2.1 + s) * .5 + .5) * 6.5, r = k === 1 ? 2 : 1; circ(4 + Math.round(Math.sin(t * .5 + k) * .6), y, r, k === 2 ? '#ffa04a' : bl); P1(3, y - 1, '#ffd0ea'); }
+    ell(4, 11, 3, 1, bl); R(1, 12, 7, 1, METAL_D); R(2, 13, 5, 3, METAL); R(1, 16, 7, 1, METAL_D); P1(4, 14, '#ffd8a0'); },
+  glows(t, it) { return [{ x: 4, y: 7, r: 18, c: '#ff5ab0', i: .85 * (.9 + .1 * Math.sin(t * 2)) }]; } });
+D('cushions', { name: 'หมอนอิง', emoji: '🟪', cat: 'decor', w: 17, h: 9, anchor: 'surface', kw: ['หมอนอิง', 'หมอน', 'เบาะ', 'cushions', 'cushion', 'pillow'],
+  draw(t, it, P) { const a = P.a1, b = P.a2; R(1, 1, 9, 8, shade(a, -.1)); R(1, 1, 9, 1, shade(a, .3)); R(1, 8, 9, 1, shade(a, -.4)); R(7, 3, 9, 6, b); R(7, 3, 9, 1, shade(b, .3)); R(7, 8, 9, 1, shade(b, -.4));
+    P1(0, 0, '#ffe066'); P1(16, 2, '#ffe066'); for (let i = 0; i < 3; i++) if (twinkle(t, i * .3 + hash(seedOf(it.u)), 1.8) > .5) { P1(4 + i, 4 + (i & 1) * 2, '#fff6c8'); } for (let x = 8; x < 15; x += 2) P1(x, 6, shade(b, -.3)); } });
+D('led_strip', { name: 'แถบไฟ LED', emoji: '🌈', cat: 'light', w: 92, h: 3, anchor: 'ceiling', kw: ['led strip', 'led light', 'ไฟ led', 'แถบไฟ', 'แอลอีดี', 'ไฟเส้น'],
+  draw(t, it, P) { R(0, 0, 92, 1, '#14141c'); for (let x = 0; x < 92; x++) R(x, 1, 1, 2, hslHex(175 + (Math.sin(x * .08 - t * 1.5) * .5 + .5) * 140, .9, .6)); },
+  glows(t) { const out = []; for (let x = 6; x < 92; x += 16) out.push({ x, y: 3, r: 15, c: hslHex(175 + (Math.sin(x * .08 - t * 1.5) * .5 + .5) * 140, .9, .6), i: .55 }); return out; } });
+D('neon_chill', { name: 'ป้ายนีออน chill', emoji: '💬', cat: 'light', w: 27, h: 9, anchor: 'wall', noFlip: true, kw: ['ป้ายนีออน', 'ป้ายชิล', 'neon chill', 'chill sign', 'neon sign', 'neon'],
+  draw(t, it, P) { const { rows, starts } = textRows('chill'); const idx = x => { let k = 0; for (let i = 0; i < starts.length; i++) if (x >= starts[i]) k = i; return k; };
+    neonBmp(rows, '#4af0ff', (x) => Math.sin(t * (1.6 + idx(x) * .4) + idx(x) * 7 + hash(seedOf(it.u)) * 9) > .93 || Math.sin(t * 19 + idx(x)) > .995); },
+  glows(t, it) { return [{ x: 13, y: 4.5, r: 22, c: '#4af0ff', i: .85 }]; } });
+D('neon_moon', { name: 'ป้ายนีออนพระจันทร์', emoji: '🌙', cat: 'light', w: 18, h: 14, anchor: 'wall', kw: ['ป้ายนีออนพระจันทร์', 'ป้ายพระจันทร์', 'ป้ายดวงจันทร์', 'neon moon'],
+  draw(t, it, P) { const on = neonOn(t, it, 2); neonBmp(crescentRows(12), '#ffe066', on ? null : () => true); const tw = twinkle(t, .3, 2.5) > .4; const c = tw ? '#fff6a8' : '#a89040'; P1(15, 3, c); P1(14, 3, c); P1(16, 3, c); P1(15, 2, c); P1(15, 4, c); P1(13, 11, '#a89040'); },
+  glows(t, it) { return [{ x: 8, y: 7, r: 22, c: '#ffe066', i: neonOn(t, it, 2) ? .8 : .2 }]; } });
+
+/* ---------- 4) themes ---------- */
+const THEMES = {
+  library: { name: 'ห้องสมุดเวทมนตร์', emoji: '📚', wall: 'library', floor: 'wood', view: 'moon', particles: 'sparkle', dark: .5,
+    pal: { a1: '#7b4fb8', a2: '#c0504f', frame: '#6a4a3a', cloth: '#e8d0a0', potion: '#9a7aff' },
+    kw: { 'ห้องสมุด': 4, 'library': 4, 'หนังสือ': 1, 'book': 1, 'อ่าน': 1, 'เวทมนตร์': 1, 'magic': 1 },
+    base: ['win_arch', 'bookshelf', 'bookshelf', 'armchair', 'rug', 'floor_lamp', 'lantern', 'table_round', 'books_stack', 'candles'],
+    pool: ['cat', 'owl', 'globe', 'magic_book', 'crystal_ball', 'potted_plant', 'painting', 'clock', 'string_lights', 'star_mobile', 'desk', 'lantern'] },
+  greenhouse: { name: 'สวนเรือนกระจก', emoji: '🌿', wall: 'glass', floor: 'moss', view: 'garden', particles: 'firefly', dark: .45,
+    pal: { a1: '#e07aa8', a2: '#5a9a7a', frame: '#3f7f66', cloth: '#f0e8d0' },
+    kw: { 'เรือนกระจก': 4, 'greenhouse': 4, 'สวน': 3, 'garden': 3, 'ต้นไม้': 1, 'plant': 1, 'ดอกไม้': 1, 'flower': 1, 'ธรรมชาติ': 2 },
+    base: ['win_big', 'monstera', 'potted_plant', 'hanging_plant', 'little_tree', 'flowers', 'table_round', 'string_lights', 'glow_mushroom'],
+    pool: ['cactus', 'armchair', 'cat', 'jar_fireflies', 'lantern', 'stool', 'hanging_plant', 'flowers', 'potted_plant', 'teaset'] },
+  bedroom: { name: 'ห้องนอนดูดาว', emoji: '🌠', wall: 'starry', floor: 'carpet', view: 'galaxy', particles: 'stardust', dark: .55,
+    pal: { a1: '#5b6fd0', a2: '#d07ab8', frame: '#4a4a7a', lamp: '#c8b0ff' },
+    kw: { 'ห้องนอน': 4, 'bedroom': 4, 'ดูดาว': 4, 'stargaz': 4, 'ดาว': 2, 'star': 2, 'นอน': 2, 'sleep': 2, 'อวกาศ': 2, 'space': 2 },
+    base: ['win_round', 'bed', 'rug', 'telescope', 'star_mobile', 'cabinet', 'moon_lamp'],
+    pool: ['string_lights', 'cat', 'painting', 'potted_plant', 'books_stack', 'lantern', 'crystal_ball', 'globe', 'crystal_lamp', 'owl'] },
+  cafe: { name: 'คาเฟ่ชายามค่ำ', emoji: '🍵', wall: 'woodpanel', floor: 'checker', view: 'town', particles: 'dust', dark: .42,
+    pal: { a1: '#c9504f', a2: '#e0a050', frame: '#5a3a2a', cloth: '#f4ecd8' },
+    kw: { 'คาเฟ่': 4, 'cafe': 4, 'café': 4, 'ร้านชา': 4, 'ชา': 2, 'tea': 2, 'กาแฟ': 3, 'coffee': 3, 'ร้าน': 1, 'ขนม': 2 },
+    base: ['win_big', 'counter', 'teaset', 'table_round', 'stool', 'stool', 'string_lights', 'lantern', 'flowers'],
+    pool: ['sofa', 'cat', 'painting', 'clock', 'potted_plant', 'candles', 'books_stack', 'hanging_plant', 'teaset', 'lantern'] },
+  lab: { name: 'ห้องปรุงยาแม่มด', emoji: '🧪', wall: 'brick', floor: 'stone', view: 'mountain', particles: 'bubble', dark: .55,
+    pal: { a1: '#5a3a8a', a2: '#3a7a6a', frame: '#3a4a50', potion: '#6aff8a' },
+    kw: { 'ปรุงยา': 4, 'potion': 4, 'แล็บ': 4, 'lab': 4, 'แม่มด': 4, 'witch': 4, 'ยา': 2, 'ทดลอง': 3, 'alchemy': 4, 'หม้อ': 1 },
+    base: ['win_arch', 'cauldron', 'potion_shelf', 'desk', 'candles', 'crystal_ball', 'lantern'],
+    pool: ['bookshelf', 'owl', 'magic_book', 'glow_mushroom', 'jar_fireflies', 'cat', 'books_stack', 'clock', 'hanging_plant', 'potion_shelf', 'crystal_lamp'] },
+  living: { name: 'ห้องนั่งเล่นอบอุ่น', emoji: '🛋️', wall: 'floral', floor: 'wood', view: 'moon', particles: 'firefly', dark: .45,
+    pal: { a1: '#d0708a', a2: '#e0b050', frame: '#6a4a3a', cloth: '#f0e0d0' },
+    kw: { 'ห้องนั่งเล่น': 4, 'living': 4, 'นั่งเล่น': 3, 'อบอุ่น': 2, 'cozy': 2, 'เตาผิง': 2, 'fireplace': 2, 'โซฟา': 1 },
+    base: ['win_big', 'sofa', 'rug', 'fireplace', 'floor_lamp', 'potted_plant', 'painting', 'string_lights'],
+    pool: ['cat', 'armchair', 'table_round', 'teaset', 'books_stack', 'bookshelf', 'lantern', 'clock', 'flowers', 'candles'] },
+  pride: { name: 'ห้องสายรุ้ง Pride', emoji: '🏳️‍🌈', wall: 'pastel', floor: 'pastelcheck', view: 'rainbowsky', particles: 'hearts', dark: .4,
+    pal: { a1: '#ff8fb8', a2: '#7ac8ff', frame: '#c8a0ff', cloth: '#fff0f8', lamp: '#ffd0e8' },
+    kw: { 'pride': 4, 'พราวด์': 4, 'ไพรด์': 4, 'สายรุ้ง': 4, 'rainbow': 4, 'lgbtq': 2, 'lgbt': 4, 'แอลจีบีที': 4, 'หัวใจ': 1, 'heart': 1, 'ยูนิคอร์น': 1, 'unicorn': 1 },
+    base: ['win_round', 'pride_flag', 'neon_heart', 'bunting', 'rainbow_rug', 'sofa', 'heart_pouf', 'pride_plant', 'table_round', 'cloud_lamp', 'unicorn'],
+    pool: ['neon_rainbow', 'rainbow_lights', 'cat', 'potted_plant', 'flowers', 'hanging_plant', 'candles', 'painting', 'star_mobile', 'cushions', 'jar_fireflies', 'moon_lamp', 'heart_pouf'] },
+  lounge: { name: 'ห้องชิลล์ยามดึก', emoji: '🎧', wall: 'loungewall', floor: 'concrete', view: 'skyline', particles: 'notes', dark: .6,
+    pal: { a1: '#2fb8c8', a2: '#c04aa8', frame: '#2a2a40', cloth: '#2a2438', lamp: '#c8a0ff' },
+    kw: { 'ชิลล์': 4, 'ชิล': 4, 'chill': 4, 'lounge': 4, 'เลานจ์': 4, 'เลาจน์': 4, 'ยามดึก': 3, 'ดึก': 2, 'นีออน': 2, 'neon': 2, 'lofi': 2, 'lo-fi': 2, 'โลไฟ': 2, 'relax': 1, 'ผ่อนคลาย': 1 },
+    base: ['win_big', 'beanbag', 'beanbag', 'low_table', 'record_player', 'lava_lamp', 'neon_chill', 'neon_moon', 'led_strip', 'speaker', 'cushions', 'rug'],
+    pool: ['sofa', 'cat', 'string_lights', 'potted_plant', 'hanging_plant', 'candles', 'painting', 'crystal_lamp', 'books_stack', 'moon_lamp', 'cabinet', 'beanbag', 'cushions'] },
+};
+const COLORS = [ // prompt colour words -> accent
+  { kw: ['ชมพู', 'pink'], c: '#e07aa8' }, { kw: ['ฟ้า', 'น้ำเงิน', 'blue'], c: '#5b8fd9' }, { kw: ['เขียว', 'green'], c: '#5aa86a' },
+  { kw: ['ม่วง', 'purple', 'violet'], c: '#8a5ac0' }, { kw: ['แดง', 'red'], c: '#c9504f' }, { kw: ['เหลือง', 'ทอง', 'gold', 'yellow'], c: '#e0b040' },
+  { kw: ['ส้ม', 'orange'], c: '#e08a3c' }, { kw: ['ขาว', 'white'], c: '#e8e0d0' }, { kw: ['น้ำตาล', 'brown'], c: '#9a6a44' }, { kw: ['ดำ', 'black'], c: '#3a3448' }];
+const VIEW_KW = { skyline: ['ตึกนีออน', 'เมืองกลางคืน', 'night city', 'skyline', 'neon city'], rainbowsky: ['วิวสายรุ้ง', 'rainbow sky', 'สายรุ้งใต้จันทร์'], sea: ['ทะเล', 'มหาสมุทร', 'ocean', 'sea', 'beach'], moon: ['ป่า', 'forest', 'woods'], galaxy: ['กาแล็กซี่', 'กาแล็กซี', 'อวกาศ', 'galaxy', 'space', 'nebula'],
+  aurora: ['แสงเหนือ', 'ออโรร่า', 'aurora', 'northern'], town: ['เมือง', 'city', 'town'], mountain: ['ภูเขา', 'หมอก', 'mountain'], garden: ['วิวสวน', 'garden view'] };
+
+/* ---------- 5) room rendering + pixel lighting ---------- */
+function roomPalette(room) { const th = THEMES[room.theme] || THEMES.library; const p = Object.assign({}, th.pal); if (room.accent) p.a1 = room.accent; return p; }
+const lightCanvas = document.createElement('canvas'); lightCanvas.width = RW; lightCanvas.height = RH; const LC = lightCanvas.getContext('2d');
+function renderRoom(ctx, room, t, opts = {}) {
+  ctx.imageSmoothingEnabled = false; C = ctx; ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
+  const P = roomPalette(room); (WALLS[room.wall] || WALLS.library).draw(t, P); (FLOORS[room.floor] || FLOORS.wood).draw(t, P);
+  R(0, FY - 2, RW, 2, '#2a1a14'); R(0, FY, RW, 1, 'rgba(0,0,0,.35)'); R(0, 0, RW, 2, '#2a1a24');
+  const glows = [];
+  for (const it of room.items) { const d = ITEMS[it.t]; if (!d) continue; ctx.save(); ctx.translate(Math.round(it.x), Math.round(it.y));
+    if (d.anchor === 'floor' && d.shadow !== false && it.y + d.h > FY) { C = ctx; ell(d.w / 2, d.h - 1, Math.max(2, d.w / 2 - 1), 1, 'rgba(0,0,0,.28)'); }
+    if (it.f) { ctx.translate(d.w, 0); ctx.scale(-1, 1); }
+    C = ctx; d.draw(t, it, P, room); ctx.restore(); C = ctx;
+    if (d.glows) for (const g of d.glows(t, it, P)) glows.push({ x: it.x + (it.f ? d.w - g.x : g.x), y: it.y + g.y, r: g.r, c: g.c, i: g.i ?? 1 }); }
+  applyLighting(ctx, glows, room.dark ?? (THEMES[room.theme] || THEMES.library).dark);
+  drawParticles(ctx, room, t);
+  if (opts.sel) { const it = room.items.find(i => i.u === opts.sel); if (it) { const d = ITEMS[it.t]; selOutline(it.x - 1, it.y - 1, d.w + 2, d.h + 2, t); } }
+  if (opts.flash) { ctx.globalAlpha = opts.flash; R(0, 0, RW, RH, '#fff6d0'); ctx.globalAlpha = 1; }
+}
+function selOutline(x, y, w, h, t) { const o = Math.floor(t * 8) % 4; x = Math.round(x); y = Math.round(y);
+  for (let i = 0; i < w; i++) { const c = (i + o) % 4 < 2 ? '#fff6a8' : '#2a1a40'; P1(x + i, y, c); P1(x + w - 1 - i, y + h - 1, c); }
+  for (let i = 0; i < h; i++) { const c = (i + o) % 4 < 2 ? '#fff6a8' : '#2a1a40'; P1(x + w - 1, y + i, c); P1(x, y + h - 1 - i, c); } }
+function applyLighting(ctx, glows, dark) {
+  LC.globalCompositeOperation = 'source-over'; LC.clearRect(0, 0, RW, RH); LC.fillStyle = `rgba(10,6,34,${dark})`; LC.fillRect(0, 0, RW, RH);
+  LC.globalCompositeOperation = 'destination-out';
+  for (const g of glows) { const gr = LC.createRadialGradient(g.x, g.y, 0, g.x, g.y, g.r), a = Math.min(1, g.i);   // hard-stepped rings = pixel-art light
+    gr.addColorStop(0, `rgba(0,0,0,${.95 * a})`); gr.addColorStop(.38, `rgba(0,0,0,${.95 * a})`); gr.addColorStop(.4, `rgba(0,0,0,${.6 * a})`); gr.addColorStop(.68, `rgba(0,0,0,${.6 * a})`);
+    gr.addColorStop(.7, `rgba(0,0,0,${.28 * a})`); gr.addColorStop(.98, `rgba(0,0,0,${.28 * a})`); gr.addColorStop(1, 'rgba(0,0,0,0)'); LC.fillStyle = gr; LC.fillRect(g.x - g.r, g.y - g.r, g.r * 2, g.r * 2); }
+  ctx.drawImage(lightCanvas, 0, 0);
+  ctx.globalCompositeOperation = 'lighter';
+  for (const g of glows) { const gr = ctx.createRadialGradient(g.x, g.y, 0, g.x, g.y, g.r * .8), a = .15 * Math.min(1, g.i);
+    gr.addColorStop(0, rgba(g.c, a)); gr.addColorStop(.45, rgba(g.c, a)); gr.addColorStop(.47, rgba(g.c, a * .45)); gr.addColorStop(.98, rgba(g.c, a * .45)); gr.addColorStop(1, rgba(g.c, 0));
+    ctx.fillStyle = gr; ctx.fillRect(g.x - g.r, g.y - g.r, g.r * 2, g.r * 2); }
+  ctx.globalCompositeOperation = 'source-over';
+}
+function drawParticles(ctx, room, t) { const type = (THEMES[room.theme] || THEMES.library).particles, s = seedOf(room.id) % 97;
+  for (let i = 0; i < 6; i++) { const x = hash(i * 3 + s) * RW, y = 6 + hash(i * 5 + s) * (FY - 6), b = twinkle(t, hash(i + s * 2), 1.7); if (b > .85) { P1(x, y, '#fff6c0'); P1(x - 1, y, 'rgba(255,246,192,.5)'); P1(x + 1, y, 'rgba(255,246,192,.5)'); P1(x, y - 1, 'rgba(255,246,192,.5)'); P1(x, y + 1, 'rgba(255,246,192,.5)'); } }
+  if (type === 'firefly' || type === 'sparkle') for (let i = 0; i < 7; i++) { const k = i + s; const x = (hash(k) * RW + Math.sin(t * .4 + k) * 18 + RW) % RW, y = 14 + hash(k * 7) * 60 + Math.sin(t * .7 + k * 2) * 6; const on = twinkle(t, hash(k * 3), 2.2);
+    if (on > .3) { const c = type === 'firefly' ? '#d8ff7a' : '#ffe9a0'; P1(x, y, c); ctx.globalCompositeOperation = 'lighter'; R(x - 1, y - 1, 3, 3, rgba(c, .25 * on)); ctx.globalCompositeOperation = 'source-over'; } }
+  if (type === 'stardust') for (let i = 0; i < 10; i++) { const k = i + s, ph = (t * .05 + hash(k)) % 1; P1(hash(k * 3) * RW + Math.sin(t + k) * 2, ph * RH, i % 2 ? '#c8c0ff' : '#fff6c0'); }
+  if (type === 'bubble') for (let i = 0; i < 8; i++) { const k = i + s, ph = (t * .12 + hash(k)) % 1, x = hash(k * 5) * RW + Math.sin(t * 2 + k) * 2, y = RH - ph * RH; P1(x, y, 'rgba(160,255,200,.8)'); if (i % 3 === 0) { P1(x + 1, y, 'rgba(160,255,200,.5)'); P1(x, y - 1, 'rgba(160,255,200,.5)'); } }
+  if (type === 'hearts') for (let i = 0; i < 6; i++) { const k = i + s, ph = (t * .06 + hash(k)) % 1, x = hash(k * 3) * (RW - 6) + Math.sin(t * 1.2 + k) * 3, y = FY + 10 - ph * (FY + 6); heartMini(x, y, rgba(PRp[i % 6], Math.min(1, (1 - ph) * 1.4))); }
+  if (type === 'notes') for (let i = 0; i < 6; i++) { const k = i + s, ph = (t * .05 + hash(k)) % 1, x = hash(k * 3) * (RW - 6) + Math.sin(t * 1.5 + k) * 3, y = FY - ph * (FY - 6), c = rgba(['#7af0ff', '#ff8aff', '#ffe066'][i % 3], Math.min(1, (1 - ph) * 1.5)); P1(x, y, c); P1(x + 1, y, c); P1(x + 1, y - 1, c); P1(x + 1, y - 2, c); if (i % 2) { P1(x + 2, y - 2, c); } }
+  if (type === 'dust') for (let i = 0; i < 9; i++) { const k = i + s, x = (hash(k) * RW + t * 2 * (hash(k * 2) - .5) * 6 + RW * 4) % RW, y = 10 + hash(k * 9) * 70 + Math.sin(t * .6 + k) * 4; P1(x, y, 'rgba(255,220,160,.7)'); }
+}
+function drawItemIcon(canvas, type, room) { const d = ITEMS[type]; const sz = Math.max(d.w, d.h) + 4; canvas.width = sz; canvas.height = sz; const ctx = canvas.getContext('2d'); ctx.imageSmoothingEnabled = false;
+  const prev = C; C = ctx; ctx.save(); ctx.translate(Math.floor((sz - d.w) / 2), Math.floor((sz - d.h) / 2)); d.draw(1.3, { u: 'icon' + type, t: type }, roomPalette(room), room); ctx.restore(); C = prev; }
+
+/* ---------- 6) layout engine: auto-place items with sensible rules ---------- */
+const ROW_BACK = 80, ROW_FRONT = 93;   // bottom y of floor rows
+function itemRect(it) { const d = ITEMS[it.t]; return { x: it.x, y: it.y, w: d.w, h: d.h, b: it.y + d.h }; }
+function overlap(a, b, m = 1) { return a.x < b.x + b.w + m && b.x < a.x + a.w + m && a.y < b.y + b.h + m && b.y < a.y + a.h + m; }
+function sortKey(it, room) { const d = ITEMS[it.t]; if (!d) return 0; if (it._k != null) return it._k; return d.layer * 1000 + (d.layer === 3 ? it.y + d.h : 0); }
+class Placer {
+  constructor(items) { this.items = items; }
+  rects(pred) { return this.items.filter(i => ITEMS[i.t] && pred(ITEMS[i.t], i)).map(itemRect); }
+  free(r, pred) { return !this.rects(pred).some(o => overlap(r, o)); }
+  place(type) { const d = ITEMS[type], it = { u: uid(), t: type, x: 0, y: 0, f: Math.random() < .3 && d.cat !== 'window' && !d.noFlip };
+    const tryX = (w, fn, tries = 60) => { const xs = []; for (let i = 0; i < tries; i++) xs.push(rint(2, RW - w - 2)); for (const x of xs) { const r = fn(x); if (r) return r; } return null; };
+    let ok = null;
+    if (d.layer === 0) { it.x = Math.round((RW - d.w) / 2 + rnd(-10, 10)); it.y = ROW_FRONT - d.h - 2; it._k = 0; ok = true; }
+    else if (d.anchor === 'ceiling') { ok = tryX(d.w, x => { const r = { x, y: 2, w: d.w, h: 8 }; return this.free(r, dd => dd.anchor === 'ceiling') ? (it.x = x, it.y = 2, true) : null; }); if (!ok) { it.x = rint(2, RW - d.w - 2); it.y = 2; } }
+    else if (d.anchor === 'wall') { const wallBlock = (dd, i) => dd.anchor === 'wall' || (dd.anchor === 'floor' && dd.layer === 3 && i.y < FY - 8);
+      for (let k = 0; k < 80 && !ok; k++) { const x = rint(3, RW - d.w - 3), y = d.cat === 'window' ? rint(6, Math.max(6, FY - 12 - d.h)) : rint(8, FY - 8 - d.h); const r = { x, y, w: d.w, h: d.h };
+        if (this.free(r, wallBlock) && this.free(r, dd => dd.anchor === 'ceiling')) { it.x = x; it.y = y; ok = true; } }
+      if (!ok) { it.x = rint(3, RW - d.w - 3); it.y = rint(8, FY - 8 - d.h); } }
+    if (!ok && d.anchor === 'surface') { // on top of a table/desk/counter/shelf if there is space
+      const hosts = this.items.filter(i => ITEMS[i.t] && ITEMS[i.t].surface != null).sort(() => Math.random() - .5);
+      for (const h of hosts) { const hd = ITEMS[h.t]; const top = h.y + hd.surface; for (let k = 0; k < 14 && !ok; k++) { const x = rint(h.x + 1, h.x + hd.w - d.w - 1); if (x < h.x) continue; const r = { x, y: top - d.h, w: d.w, h: d.h };
+          if (this.free(r, (dd, i) => dd.anchor === 'surface' || (dd.cat !== 'window' && dd.anchor === 'floor' && i !== h && i.y + dd.h <= top + 2 && i.y + dd.h >= top - 2))) { it.x = x; it.y = top - d.h; it._k = sortKey(h) + .5; ok = true; } } if (ok) break; } }
+    if (!ok && (d.anchor === 'floor' || d.anchor === 'surface')) { const rows = (d.h > 18 || d.surface != null) ? [ROW_BACK, ROW_FRONT] : [ROW_FRONT, ROW_BACK];
+      for (const row of rows) { if (ok) break; ok = tryX(d.w, x => { const r = { x, y: row - d.h, w: d.w, h: d.h }; const fl = { x, y: row - 3, w: d.w, h: 3 };
+          return this.free(fl, (dd, i) => (dd.anchor === 'floor' || dd.anchor === 'surface') && dd.layer !== 0 && Math.abs((i.y + dd.h) - row) < 6) ? (it.x = x, it.y = row - d.h, true) : null; }); }
+      if (!ok) { it.x = rint(2, RW - d.w - 2); it.y = ROW_FRONT - d.h - rint(0, 3); } }
+    if (it._k == null) it._k = sortKey(it); return it; }
+}
+let _uid = Date.now() % 100000; function uid() { return 'i' + (_uid++).toString(36) + Math.floor(Math.random() * 1e4).toString(36); }
+const PLACE_ORDER = { window: 0, rug: 1, floorBig: 2, wall: 3, ceiling: 4, floorSmall: 5, surface: 6 };
+function placeOrder(t) { const d = ITEMS[t]; if (d.cat === 'window') return 0; if (d.layer === 0) return 1; if (d.anchor === 'floor' && (d.surface != null || d.h > 18)) return 2; if (d.anchor === 'wall') return 3; if (d.anchor === 'ceiling') return 4; if (d.anchor === 'floor') return 5; return 6; }
+function layoutRoomItems(types) { const pl = new Placer([]); const sorted = types.filter(t => ITEMS[t]).slice().sort((a, b) => placeOrder(a) - placeOrder(b));
+  for (const t of sorted) pl.items.push(pl.place(t)); const out = pl.items.slice().sort((a, b) => a._k - b._k); out.forEach(i => delete i._k); return out; }
+function addItemToRoom(room, type, at) { const pl = new Placer(room.items); const it = pl.place(type);
+  if (at) { const d = ITEMS[type]; it.x = Math.round(Math.max(-d.w / 2, Math.min(RW - d.w / 2, at.x - d.w / 2))); it.y = Math.round(Math.max(0, Math.min(RH - d.h, at.y - d.h + 2))); it._k = sortKey({ t: type, x: it.x, y: it.y }); }
+  const k = it._k; delete it._k; let idx = room.items.findIndex(o => { const kk = sortKey(o); return kk > k; }); if (idx < 0) idx = room.items.length; room.items.splice(idx, 0, it); return it; }
+
+/* ---------- 7) "AI" command parser (local, Thai + English) ----------
+   generateRoomFromPrompt(prompt) -> room spec. applyRoomCommand(room, text) -> edits a room.
+   Both run fully offline with keyword rules. See LLM HOOK below to plug a real model in later. */
+const ITEM_KW = []; for (const id in ITEMS) for (const k of ITEMS[id].kw) ITEM_KW.push({ k: k.toLowerCase(), id }); ITEM_KW.sort((a, b) => b.k.length - a.k.length);
+const NUM_TH = { 'หนึ่ง': 1, 'สอง': 2, 'สาม': 3, 'สี่': 4, 'ห้า': 5, 'หก': 6, 'เจ็ด': 7, 'แปด': 8, 'เก้า': 9, 'สิบ': 10 };
+const NUM_EN = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, couple: 2, few: 2 };
+const MANY = ['เยอะ', 'หลาย', 'มากมาย', 'ทั่วห้อง', 'เต็มห้อง', 'many', 'lots', 'lot of', 'plenty', 'loads'];
+function numberAfter(s) { const m = s.match(/\d+/); if (m) return +m[0]; for (const w in NUM_TH) if (s.includes(w)) return NUM_TH[w];
+  for (const w in NUM_EN) if (new RegExp('\\b' + w + '\\b').test(s)) return NUM_EN[w]; for (const w of MANY) if (s.includes(w)) return 3; return null; }
+function numberBefore(s) { let m = s.match(/(\d+)\s*$/); if (m) return +m[1]; m = s.match(/\b(one|two|three|four|five|six|seven|eight|a couple of|a few|some|many|lots of)\s*$/); if (m) return ({ 'a couple of': 2, 'a few': 2, some: 2, many: 3, 'lots of': 3 })[m[1]] || NUM_EN[m[1]];
+  for (const w in NUM_TH) if (s.trim().endsWith(w)) return NUM_TH[w]; return null; }
+/** Find item mentions + quantities. Returns {items:[{id,count|null}], rest: text with item words blanked} */
+function parseItems(text) { const lower = text.toLowerCase(); let s = lower; const found = [];
+  for (const { k, id } of ITEM_KW) { let idx = s.indexOf(k); while (idx >= 0) { found.push({ id, start: idx, end: idx + k.length }); s = s.slice(0, idx) + '\u0001'.repeat(k.length) + s.slice(idx + k.length); idx = s.indexOf(k); } }
+  found.sort((a, b) => a.start - b.start);
+  for (let i = 0; i < found.length; i++) { const f = found[i], next = i + 1 < found.length ? found[i + 1].start : lower.length;
+    const before = lower.slice(Math.max(i ? found[i - 1].end : 0, f.start - 12), f.start); let after = s.slice(f.end, Math.min(next, f.end + 16)).replace(/\u0001/g, ' ');
+    const cut = after.search(/,|\band\b|\bwith\b|และ|กับ|\+|ด้วย/); if (cut >= 0) after = after.slice(0, cut);
+    f.count = numberBefore(before) ?? numberAfter(after); }
+  const merged = {}; for (const f of found) { const m = merged[f.id]; merged[f.id] = m === undefined ? f.count : (m == null ? f.count : Math.max(m, f.count || 0)); }
+  return { items: Object.entries(merged).map(([id, count]) => ({ id, count })), rest: s }; }
+const THEME_HINT_ITEMS = { bed: ['bedroom', 2], telescope: ['bedroom', 2], star_mobile: ['bedroom', 1], cauldron: ['lab', 3], potion_shelf: ['lab', 3], counter: ['cafe', 2], teaset: ['cafe', 1],
+  bookshelf: ['library', 2], books_stack: ['library', 1], magic_book: ['library', 1], monstera: ['greenhouse', 1], potted_plant: ['greenhouse', .5], little_tree: ['greenhouse', 1], hanging_plant: ['greenhouse', .5], fireplace: ['living', 2], sofa: ['living', 1],
+  pride_flag: ['pride', 3], neon_heart: ['pride', 1], neon_rainbow: ['pride', 3], rainbow_lights: ['pride', 3], rainbow_rug: ['pride', 3], unicorn: ['pride', 2], heart_pouf: ['pride', 2], pride_plant: ['pride', 3], cloud_lamp: ['pride', 2], bunting: ['pride', 1],
+  beanbag: ['lounge', 3], record_player: ['lounge', 3], lava_lamp: ['lounge', 3], neon_chill: ['lounge', 3], neon_moon: ['lounge', 2], led_strip: ['lounge', 3], speaker: ['lounge', 2], low_table: ['lounge', 2] };
+function scoreThemes(text, items) { const lower = text.toLowerCase(), sc = {}; for (const id in THEMES) { sc[id] = 0; for (const k in THEMES[id].kw) if (lower.includes(k)) sc[id] += THEMES[id].kw[k]; }
+  for (const it of items) { const h = THEME_HINT_ITEMS[it.id]; if (h) sc[h[0]] += h[1]; }
+  let best = null, bv = 0; for (const id in sc) if (sc[id] > bv) { bv = sc[id]; best = id; } return { best, score: bv }; }
+function findColor(text) { const l = text.toLowerCase(); for (const c of COLORS) for (const k of c.kw) if (l.includes(k)) return c; return null; }
+function findView(text) { const l = text.toLowerCase(); for (const v in VIEW_KW) for (const k of VIEW_KW[v]) if (l.includes(k)) return v; return null; }
+
+/**
+ * generateRoomFromPrompt — turns a player's request into a room spec.
+ * LLM HOOK: to use a real model, replace the body (or call it first) with something like:
+ *   const res = await fetch('https://your-backend.example/api/room', { method:'POST', headers:{'Content-Type':'application/json'},
+ *     body: JSON.stringify({ prompt, themes:Object.keys(THEMES), items:Object.keys(ITEMS), views:Object.keys(VIEWS) }) });
+ *   const spec = await res.json();   // must return the same shape: {theme,name,wall,floor,view,accent,dark,items:[typeIds],summary}
+ *   if (validSpec(spec)) return spec; // else fall back to the local parser below
+ * Keep API keys on a server, never in this file.
+ */
+async function generateRoomFromPrompt(prompt) {
+  if (window.MAGIC_ROOMS_LLM) { try { const spec = await window.MAGIC_ROOMS_LLM(prompt); if (spec && THEMES[spec.theme]) return spec; } catch (e) { console.warn('LLM failed, using local parser', e); } }
+  return localRoomSpec(prompt);
+}
+function localRoomSpec(prompt) {
+  const p = (prompt || '').trim(); const { items: req } = parseItems(p); let { best, score } = scoreThemes(p, req);
+  if (!best) best = p ? 'living' : pick(Object.keys(THEMES)); const th = THEMES[best];
+  const counts = {}; for (const t of th.base) counts[t] = (counts[t] || 0) + 1;
+  const reqWindow = req.some(r => ITEMS[r.id].cat === 'window'); if (reqWindow) for (const t in counts) if (ITEMS[t].cat === 'window') delete counts[t];
+  for (const r of req) { const cap = ITEMS[r.id].cat === 'window' ? 2 : 6; counts[r.id] = Math.min(cap, r.count != null ? r.count : Math.max(1, counts[r.id] || 0)); }
+  if (!req.length || p.length < 20) { const extra = th.pool.filter(x => !counts[x]); for (let i = 0; i < 2 && extra.length; i++) { const x = extra.splice(Math.floor(Math.random() * extra.length), 1)[0]; counts[x] = 1; } }
+  let types = []; for (const t in counts) for (let i = 0; i < counts[t]; i++) types.push(t); types = types.slice(0, 28);
+  const color = /สี|pink|blue|green|purple|violet|red|gold|yellow|orange|white|brown|black/i.test(p) ? findColor(p.replace(/ท้องฟ้า/g, '')) : null, view = findView(p) || th.view; let dark = th.dark; if (/มืด|dark|spooky|หลอน/.test(p.toLowerCase())) dark = Math.min(.7, dark + .12); if (/สว่าง|bright|light room/.test(p.toLowerCase())) dark = .3;
+  const nm = th.name + (color ? ' สี' + color.kw[0] : '');
+  const summary = req.length ? req.map(r => `${ITEMS[r.id].emoji}${ITEMS[r.id].name}×${counts[r.id]}`).join(' ') : 'จัดของตามธีมให้เลย';
+  return { theme: best, name: nm, wall: th.wall, floor: th.floor, view, accent: color ? color.c : null, dark, items: types, summary, matched: score > 0 };
+}
+function newRoomFromSpec(spec, slot) { return { id: 'r' + Date.now().toString(36) + rint(0, 999), slot, name: spec.name, theme: spec.theme, wall: spec.wall, floor: spec.floor, view: spec.view,
+  accent: spec.accent || null, dark: spec.dark, items: layoutRoomItems(spec.items), created: Date.now() }; }
+function autoDecorate(room) { const th = THEMES[room.theme]; const pool = th.pool.slice(); const types = th.base.slice(); const n = rint(2, 5);
+  for (let i = 0; i < n && pool.length; i++) types.push(pool.splice(Math.floor(Math.random() * pool.length), 1)[0]); room.items = layoutRoomItems(types); }
+function relayout(room) { room.items = layoutRoomItems(room.items.map(i => i.t)); }
+/** In-room command. Returns a Thai message describing what changed (or a hint). */
+function applyRoomCommand(room, text) {
+  const raw = text.trim(); if (!raw) return null; const lower = raw.toLowerCase(); const msgs = [];
+  if (/(ล้างห้อง|^ลบทั้งหมด$|ลบของทั้งหมด|ล้างของ|เอาออกหมด|^clear|remove everything|delete everything)/.test(lower)) { room.items = room.items.filter(i => ITEMS[i.t].cat === 'window'); return '🧹 ล้างของในห้องแล้ว (เหลือหน้าต่างไว้)'; }
+  if (/(สุ่ม|random|surprise|เซอร์ไพรส์)/.test(lower)) { autoDecorate(room); return '🎲 สุ่มจัดห้องใหม่ให้แล้ว!'; }
+  if (/(จัดใหม่|จัดห้องใหม่|จัดให้สวย|จัดให้หน่อย|rearrange|tidy|re-?layout)/.test(lower)) { relayout(room); return '🧩 จัดตำแหน่งของใหม่ให้แล้ว'; }
+  const { rest } = parseItems(raw);
+  // theme change
+  if (/(ธีม|theme|เปลี่ยนเป็น|เปลี่ยนห้องเป็น|ให้เป็น|make it|turn into)/.test(rest)) { const { best } = scoreThemes(rest.replace(/\u0001/g, ' '), []);
+    if (best) { const th = THEMES[best]; Object.assign(room, { theme: best, wall: th.wall, floor: th.floor, view: th.view, accent: null, dark: th.dark }); msgs.push(`🎨 เปลี่ยนธีมเป็น ${th.emoji}${th.name}`); } }
+  if (/(ผนัง|วอลเปเปอร์|วอล|wallpaper|wall)/.test(rest)) { const keys = Object.keys(WALLS); const hit = keys.find(k => rest.includes(WALLS[k].name.slice(0, 3)));
+    room.wall = hit || keys[(keys.indexOf(room.wall) + 1) % keys.length]; msgs.push(`🧱 เปลี่ยนผนังเป็น “${WALLS[room.wall].name}”`); }
+  if (/(พื้น|floor)/.test(rest)) { const keys = Object.keys(FLOORS); const hit = keys.find(k => rest.includes(FLOORS[k].name.slice(0, 3)));
+    room.floor = hit || keys[(keys.indexOf(room.floor) + 1) % keys.length]; msgs.push(`🟫 เปลี่ยนพื้นเป็น “${FLOORS[room.floor].name}”`); }
+  const v = findView(rest); if (v || /(วิว|view|นอกหน้าต่าง)/.test(rest)) { const keys = Object.keys(VIEWS); room.view = v || keys[(keys.indexOf(room.view) + 1) % keys.length]; msgs.push(`🪟 เปลี่ยนวิวเป็น “${VIEWS[room.view].name}”`); }
+  const col = findColor(rest); if (col && /(สี|color|colour)/.test(rest)) { room.accent = col.c; msgs.push(`🖌️ เปลี่ยนสีหลักเป็นสี${col.kw[0]}`); }
+  if (/มืดลง|มืดขึ้น|ปิดไฟ|darker/.test(lower)) { room.dark = Math.min(.75, (room.dark ?? .5) + .1); msgs.push('🌑 หรี่ไฟให้มืดลง'); }
+  if (/สว่างขึ้น|เปิดไฟ|brighter/.test(lower)) { room.dark = Math.max(.15, (room.dark ?? .5) - .1); msgs.push('🌕 ทำให้ห้องสว่างขึ้น'); }
+  // add / remove items — split into segments by verbs so "ลบแมว เพิ่มนกฮูก" works
+  const VERB = /(เพิ่ม|ใส่|ขอ|อยากได้|add|put|place|ลบ|เอาออก|ทิ้ง|remove|delete|take away)/g; const segs = []; let mode = 'add', last = 0, m;
+  while ((m = VERB.exec(lower))) { if (m.index > last) segs.push({ mode, s: raw.slice(last, m.index) }); mode = /ลบ|เอาออก|ทิ้ง|remove|delete|take/.test(m[1]) ? 'del' : 'add'; last = m.index + m[1].length; }
+  segs.push({ mode, s: raw.slice(last) });
+  for (const sg of segs) { const { items } = parseItems(sg.s); const md = (sg.mode === 'add' && /เอา.*ออก|นำ.*ออก|ไม่เอา|ไม่ต้องการ/.test(sg.s)) ? 'del' : sg.mode;
+    for (const r of items) { const d = ITEMS[r.id];
+      if (md === 'del') { const have = room.items.filter(i => i.t === r.id); const n = r.count != null ? Math.min(r.count, have.length) : have.length;
+        if (!n) { msgs.push(`🤔 ในห้องไม่มี${d.name}`); continue; } const del = new Set(have.slice(-n).map(i => i.u)); room.items = room.items.filter(i => !del.has(i.u)); msgs.push(`🗑️ ลบ${d.emoji}${d.name} ${n} ชิ้น`); }
+      else { const n = Math.min(8, r.count != null ? r.count : 1); for (let i = 0; i < n; i++) addItemToRoom(room, r.id); msgs.push(`✨ เพิ่ม${d.emoji}${d.name} ${n} ชิ้น`); } } }
+  if (!msgs.length) return '🤔 AI ยังไม่เข้าใจคำสั่งนี้ ลองพิมพ์ เช่น “เพิ่มแมว 2 ตัว” “ลบโคมไฟ” “เปลี่ยนวิวเป็นทะเล” “เปลี่ยนธีมเป็นคาเฟ่” หรือ “สุ่ม”';
+  return msgs.join(' • ');
+}
+
+/* ---------- 8) state, save/load ---------- */
+const COLS = 3, NFLOORS = 4, NSLOTS = COLS * NFLOORS, SAVE_KEY = 'magicRooms.v1';
+const S = { rooms: {}, view: 'building', cur: null, sel: null, tab: 'furniture', hist: {}, fx: null, busy: false };
+const $ = q => document.querySelector(q);
+function save() { try { localStorage.setItem(SAVE_KEY, JSON.stringify({ v: 1, rooms: S.rooms })); } catch (e) { console.warn('save failed', e); } }
+function load() { try { const d = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null'); if (d && d.rooms) { for (const k in d.rooms) { const r = d.rooms[k]; if (!THEMES[r.theme]) continue; r.items = (r.items || []).filter(i => ITEMS[i.t]); S.rooms[k] = r; } return true; } } catch (e) { console.warn(e); } return false; }
+function curRoom() { return S.cur == null ? null : S.rooms[S.cur]; }
+function pushHist(room) { const h = S.hist[room.id] || (S.hist[room.id] = []); h.push(JSON.stringify(room)); if (h.length > 40) h.shift(); }
+function mutate(fn, msg) { const room = curRoom(); if (!room) return; pushHist(room); const r = fn(room); save(); refreshRoomUI(); if (msg || r) toast(msg || r); }
+function undo() { const room = curRoom(); if (!room) return; const h = S.hist[room.id]; if (!h || !h.length) { toast('↩️ ไม่มีอะไรให้ย้อนแล้ว'); return; }
+  S.rooms[S.cur] = JSON.parse(h.pop()); S.sel = null; save(); refreshRoomUI(); toast('↩️ ย้อนกลับแล้ว'); }
+
+/* ---------- 9) building view ---------- */
+const BG = { wall: 8, gap: 6, roofH: 48, groundH: 28 };
+const BW = BG.wall * 2 + COLS * RW + (COLS - 1) * BG.gap, BBODY = BG.wall * 2 + NFLOORS * RH + (NFLOORS - 1) * BG.gap;
+const bCanvas = $('#bCanvas'), bCtx = bCanvas.getContext('2d');
+const bgCanvas = document.createElement('canvas'), houseCanvas = document.createElement('canvas');
+const thumbs = {}; let L = null, shoot = null;
+function slotRect(i) { const c = i % COLS, f = Math.floor(i / COLS); return { x: L.x0 + BG.wall + c * (RW + BG.gap), y: L.bodyBot - BG.wall - (f + 1) * RH - f * BG.gap, w: RW, h: RH }; }
+function layoutBuilding() {
+  const wrap = $('#bWrap'), cw = wrap.clientWidth, ch = wrap.clientHeight; if (!cw || !ch) return;
+  const needW = BW + 28, needH = BBODY + BG.roofH + BG.groundH + 60, sc = Math.min(cw / needW, ch / needH);
+  const artW = Math.round(cw / sc), artH = Math.round(ch / sc); bCanvas.width = artW; bCanvas.height = artH; bCanvas.style.width = cw + 'px'; bCanvas.style.height = ch + 'px';
+  const groundY = artH - BG.groundH, x0 = Math.round((artW - BW) / 2); L = { artW, artH, sc, cw, ch, x0, groundY, bodyBot: groundY, bodyTop: groundY - BBODY };
+  const side = artW - (x0 + BW); const skyH = L.bodyTop - BG.roofH;
+  if (side > 150) { L.moon = { x: x0 + BW + side * .55, y: Math.max(46, skyH * .5), r: 30 }; } else { L.moon = { x: artW * .74, y: Math.max(40, Math.min(skyH * .45, 140)), r: Math.min(34, Math.max(18, skyH * .16)) }; }
+  L.trees = []; for (let x = x0 - 18, k = 0; x > -40; x -= 46 + (k * 13 % 20), k++) L.trees.push({ x, s: 1 - k * .08, seed: k * 3 + 1 });
+  for (let x = x0 + BW + 18, k = 0; x < artW + 40; x += 46 + (k * 17 % 20), k++) L.trees.push({ x, s: 1 - k * .08, seed: k * 5 + 2 });
+  if (side < 30) { L.trees.push({ x: x0 + 2, s: .9, seed: 9 }); L.trees.push({ x: x0 + BW - 2, s: .85, seed: 11 }); }
+  bakeBackground(); bakeHouse(); placeSlotButtons();
+}
+function bakeBackground() { bgCanvas.width = L.artW; bgCanvas.height = L.artH; C = bgCanvas.getContext('2d'); const { artW, artH, groundY } = L;
+  bands(0, 0, artW, groundY, ['#08071f', '#0b0a28', '#100e32', '#15123b', '#1b1645', '#221a4f', '#2a1f58', '#33245e']);
+  for (let i = 0; i < artW * artH / 260; i++) P1(hash(i * 1.31) * artW, hash(i * 2.17) * (groundY - 40), hash(i * 5.1) > .7 ? '#5a5498' : '#3a3678');
+  for (let x = 0; x < artW; x++) { const h1 = 46 + Math.sin(x * .013) * 18 + Math.sin(x * .041) * 8; R(x, groundY - h1, 1, h1, '#1a1742'); }
+  for (let x = 0; x < artW; x++) { const h2 = 18 + Math.abs(Math.sin(x * .09)) * 10 + hash(Math.floor(x / 5)) * 6; R(x, groundY - h2, 1, h2, '#131332'); }
+  R(0, groundY, artW, artH - groundY, '#1e2a26'); R(0, groundY, artW, 3, '#2c4a36'); R(0, groundY + 3, artW, 2, '#24382e');
+  for (let i = 0; i < artW / 3; i++) P1(hash(i * 3.3) * artW, groundY + 6 + hash(i * 7.7) * (artH - groundY - 6), '#283a30');
+  const pw = 60, px = L.x0 + BW / 2 - pw / 2; for (let y = groundY + 2; y < artH; y += 4) { const ww = pw + (y - groundY) * 1.2; for (let x = px - (ww - pw) / 2; x < px + pw + (ww - pw) / 2; x += 10) R(x + ((y / 4) & 1) * 5, y, 8, 3, '#3a3448'); } }
+function bakeHouse() { houseCanvas.width = L.artW; houseCanvas.height = L.artH; C = houseCanvas.getContext('2d'); const { x0, bodyTop, bodyBot } = L, cx = x0 + BW / 2;
+  // body
+  R(x0, bodyTop, BW, BBODY, '#3b2c50'); for (let y = bodyTop, r = 0; y < bodyBot; y += 5, r++) for (let x = x0 + ((r & 1) ? 6 : 0); x < x0 + BW; x += 12) R(x, y, 11, 4, hash(x + y * 7) > .5 ? '#42325a' : '#3e2f55');
+  R(x0 - 3, bodyTop, 4, BBODY, '#5a4570'); R(x0 + BW - 1, bodyTop, 4, BBODY, '#2c2040'); R(x0 - 4, bodyBot - 6, BW + 8, 6, '#4a3a5a'); R(x0 - 4, bodyBot - 6, BW + 8, 1, '#6a5a7a');
+  for (let i = 0; i < NSLOTS; i++) { const r = slotRect(i); R(r.x - 2, r.y - 2, r.w + 4, r.h + 4, '#5a3e36'); R(r.x - 2, r.y - 2, r.w + 4, 1, '#8a6050'); R(r.x - 1, r.y + r.h, r.w + 2, 2, '#2a1a20');
+    if (i >= COLS) continue; // flower boxes on the ground floor only
+    const bx = r.x + r.w / 2 - 14; R(bx, r.y + r.h + 2, 28, 3, '#6a4030'); for (let k = 0; k < 9; k++) { P1(bx + 2 + k * 3, r.y + r.h + 1, k % 2 ? '#4f9a5a' : '#356e44'); P1(bx + 3 + k * 3, r.y + r.h, ['#ff8fb8', '#ffd27a', '#c9a0ff'][k % 3]); } }
+  // roof
+  const rw = BW / 2 + 12; for (let y = 0; y < BG.roofH; y++) { const hw = Math.round(rw * (y + 4) / (BG.roofH + 4)); const yy = bodyTop - BG.roofH + y; R(cx - hw, yy, hw * 2, 1, (Math.floor(y / 4) & 1) ? '#5b2d4f' : '#6a3560');
+    if (y % 4 === 3) for (let x = cx - hw + ((y / 4) & 1) * 3; x < cx + hw; x += 6) P1(x, yy, '#3e1a36'); }
+  R(cx - rw, bodyTop - 2, rw * 2, 3, '#3a1a30'); R(cx - rw, bodyTop - 3, rw * 2, 1, '#8a4a70');
+  const chx = Math.round(cx + BW * .28), chTop = bodyTop - BG.roofH + 8; R(chx, chTop, 12, 22, '#4a3a50'); R(chx - 2, chTop, 16, 3, '#5a4a62'); for (let y = chTop + 4; y < chTop + 22; y += 4) R(chx + ((y / 4) & 1) * 4, y, 4, 1, '#3a2a40');
+  // sign board
+  R(cx - 54, bodyTop - 16, 108, 12, '#2a1810'); R(cx - 53, bodyTop - 15, 106, 10, '#7a4e30'); R(cx - 53, bodyTop - 15, 106, 1, '#9a6a44'); R(cx - 40, bodyTop - 4, 1, 2, '#2a1810'); R(cx + 39, bodyTop - 4, 1, 2, '#2a1810');
+  circ(cx, bodyTop - 30, 8, '#3a1a30'); }
+function drawTree(x, base, s, t, seed, front) { const h = Math.round(70 * s), sw = Math.round(Math.sin(t * 1.1 + seed) * 1.5), sw2 = Math.round(Math.sin(t * 1.4 + seed + 1) * 2);
+  R(x - 3, base - h * .45, 6, h * .45, '#2a1c22'); R(x - 3, base - h * .45, 2, h * .45, '#3a2830');
+  const g1 = front ? '#1d3d36' : '#173029', g2 = front ? '#25503f' : '#1d3b33', g3 = front ? '#2f6448' : '#24483b';
+  circ(x + sw, base - h * .55, 18 * s, g1); circ(x - 10 * s + sw, base - h * .62, 13 * s, g1); circ(x + 11 * s + sw, base - h * .6, 13 * s, g1);
+  circ(x + sw2, base - h * .78, 14 * s, g2); circ(x - 6 * s + sw2, base - h * .7, 10 * s, g3); circ(x + 4 * s + sw2, base - h * .9, 8 * s, g3);
+  for (let i = 0; i < 6; i++) { const fx = x + (hash(seed + i) - .5) * 30 * s + sw, fy = base - h * (.5 + hash(seed * 3 + i) * .4); if (twinkle(t, hash(seed + i * 7), 2) > .5) P1(fx, fy, ['#ffd27a', '#ff8fb8', '#d8ff7a'][i % 3]); } }
+function drawBuilding(t) {
+  if (!L) return; C = bCtx; bCtx.imageSmoothingEnabled = false; bCtx.globalCompositeOperation = 'source-over'; const { artW, artH, x0, bodyTop, groundY } = L, cx = x0 + BW / 2;
+  bCtx.drawImage(bgCanvas, 0, 0);
+  // twinkling stars
+  for (let i = 0; i < artW * groundY / 900; i++) { const x = hash(i * 4.7) * artW, y = hash(i * 8.3) * (groundY - 70), b = twinkle(t, hash(i * 9.1), 1.5 + hash(i) * 2);
+    if (b > .55) { P1(x, y, b > .9 ? '#ffffff' : '#c8c4ff'); if (b > .96) { P1(x - 1, y, '#8a86d8'); P1(x + 1, y, '#8a86d8'); P1(x, y - 1, '#8a86d8'); P1(x, y + 1, '#8a86d8'); } } }
+  // moon + glow rings
+  const m = L.moon, pulse = Math.sin(t * .8) * 1.5; bCtx.globalCompositeOperation = 'lighter'; circ(m.x, m.y, m.r * 2 + pulse, 'rgba(255,240,190,.035)'); circ(m.x, m.y, m.r * 1.55 + pulse, 'rgba(255,240,190,.05)'); circ(m.x, m.y, m.r * 1.22, 'rgba(255,240,190,.07)'); bCtx.globalCompositeOperation = 'source-over';
+  circ(m.x, m.y, m.r, '#fff1c4'); circ(m.x + m.r * .25, m.y + m.r * .1, m.r * .85, '#fff6d8'); circ(m.x - m.r * .35, m.y - m.r * .2, m.r * .2, '#ecdca8'); circ(m.x + m.r * .3, m.y + m.r * .4, m.r * .14, '#ecdca8'); circ(m.x + m.r * .1, m.y - m.r * .5, m.r * .1, '#ecdca8');
+  // clouds
+  for (let i = 0; i < 3; i++) { const cw = 40 + i * 12, x = ((t * (3 + i) + i * 300) % (artW + cw * 2)) - cw, y = 30 + i * 38; R(x, y, cw, 5, 'rgba(60,50,120,.45)'); R(x + 6, y - 3, cw - 16, 3, 'rgba(60,50,120,.45)'); R(x + 12, y - 5, cw / 3, 2, 'rgba(70,60,130,.4)'); }
+  // shooting star
+  if (!shoot || t > shoot.t0 + 1.2) { if (!shoot || t > shoot.next) shoot = { t0: t, x: rnd(artW * .1, artW * .8), y: rnd(10, Math.max(20, bodyTop - 80)), next: t + rnd(3, 7) }; }
+  { const k = (t - shoot.t0) / .9; if (k >= 0 && k < 1) for (let j = 0; j < 14; j++) { const kk = k - j * .012; if (kk < 0) break; P1(shoot.x + kk * 120, shoot.y + kk * 50, j < 2 ? '#ffffff' : rgba('#c8d8ff', 1 - j / 14)); } }
+  // floating sky lanterns drifting up
+  for (let i = 0; i < 7; i++) { const sp = .012 + hash(i * 3.1) * .01, ph = (t * sp + hash(i * 7.7)) % 1, x = hash(i * 5.3) * artW + Math.sin(t * .6 + i) * 6, y = groundY - 40 - ph * (groundY - 20); if (y > bodyTop - 50 && x > x0 - 10 && x < x0 + BW + 10) continue;
+    const a = ph < .1 ? ph * 10 : ph > .85 ? (1 - ph) / .15 : 1, f = .8 + .2 * Math.sin(t * 7 + i); bCtx.globalAlpha = a; R(x - 2, y, 5, 6, f > .9 ? '#ffd88a' : '#ffb860'); R(x - 1, y - 1, 3, 1, '#e08a40'); R(x - 1, y + 6, 3, 1, '#c86a30'); P1(x, y + 4, '#fff2c0');
+    bCtx.globalCompositeOperation = 'lighter'; circ(x, y + 3, 7, 'rgba(255,170,80,.08)'); bCtx.globalCompositeOperation = 'source-over'; bCtx.globalAlpha = 1; }
+  // trees behind the house
+  for (const tr of L.trees) drawTree(tr.x, groundY + 2, tr.s, t, tr.seed, false);
+  bCtx.drawImage(houseCanvas, 0, 0);
+  // chimney smoke
+  const chx = Math.round(cx + BW * .28) + 6, chTop = bodyTop - BG.roofH + 8; for (let i = 0; i < 6; i++) { const ph = (t * .25 + i / 6) % 1; circ(chx + Math.sin(ph * 6 + i) * 3 + ph * 10, chTop - 4 - ph * 40, 2 + ph * 3, `rgba(170,160,210,${.35 * (1 - ph)})`); }
+  // attic window
+  const ag = twinkle(t, .2, 1.2); circ(cx, bodyTop - 30, 6, ag > .5 ? '#ffd890' : '#ffcf6a'); R(cx, bodyTop - 36, 1, 12, '#3a1a30'); R(cx - 6, bodyTop - 30, 12, 1, '#3a1a30');
+  bCtx.globalCompositeOperation = 'lighter'; circ(cx, bodyTop - 30, 12, 'rgba(255,200,110,.08)'); bCtx.globalCompositeOperation = 'source-over';
+  // star on the roof tip
+  { const sx = cx, sy = bodyTop - BG.roofH - 4, b = twinkle(t, .7, 2); P1(sx, sy - 2, '#ffe9a0'); R(sx - 1, sy - 1, 3, 3, '#ffd060'); P1(sx - 2, sy, '#ffe9a0'); P1(sx + 2, sy, '#ffe9a0'); P1(sx, sy + 2, '#ffe9a0'); if (b > .6) { P1(sx, sy - 4, '#fff6c8'); P1(sx, sy + 4, '#fff6c8'); P1(sx - 4, sy, '#fff6c8'); P1(sx + 4, sy, '#fff6c8'); } }
+  // rooms
+  const thumbFrame = Math.floor(t * 30);
+  for (let i = 0; i < NSLOTS; i++) { const r = slotRect(i), room = S.rooms[i];
+    if (room) { let th = thumbs[i]; if (!th) { th = thumbs[i] = document.createElement('canvas'); th.width = RW; th.height = RH; th._f = -1; }
+      if (th._f !== thumbFrame) { renderRoom(th.getContext('2d'), room, t + i * .37); th._f = thumbFrame; C = bCtx; } bCtx.drawImage(th, r.x, r.y); }
+    else { R(r.x, r.y, r.w, r.h, '#120e24'); for (let x = r.x; x < r.x + r.w; x += 8) R(x, r.y, 1, r.h - 22, '#17122c'); R(r.x, r.y + r.h - 22, r.w, 22, '#161028');
+      const o = Math.floor(t * 6) % 6, gl = .5 + .5 * Math.sin(t * 2 + i); for (let x = 4; x < r.w - 4; x++) if ((x + o) % 6 < 3) { P1(r.x + x, r.y + 4, '#4a3a6a'); P1(r.x + r.w - 1 - x, r.y + r.h - 5, '#4a3a6a'); }
+      for (let y = 4; y < r.h - 4; y++) if ((y + o) % 6 < 3) { P1(r.x + 4, r.y + r.h - 1 - y, '#4a3a6a'); P1(r.x + r.w - 5, r.y + y, '#4a3a6a'); }
+      for (let k = 0; k < 3; k++) { const sx = r.x + 20 + k * 40 + (k === 1 ? 0 : 4), sy = r.y + 18 + (k % 2) * 50; if (twinkle(t, i * .3 + k * .21, 1.8) > .6) { P1(sx, sy, '#ffd27a'); P1(sx - 1, sy, '#8a6a3a'); P1(sx + 1, sy, '#8a6a3a'); P1(sx, sy - 1, '#8a6a3a'); P1(sx, sy + 1, '#8a6a3a'); } } } }
+  // string lights along roof eave and every floor beam
+  const cs = ['#ffd166', '#ff8fb8', '#7ad8ff', '#a8ff8a', '#d0a0ff'];
+  for (let f = 0; f <= NFLOORS; f++) { const y = f === NFLOORS ? bodyTop + 1 : slotRect(f * COLS).y + RH + 3; if (f === 0) continue; const sag = f === NFLOORS ? 5 : 2;
+    for (let sp = 0; sp < COLS; sp++) { const xa = x0 + 2 + sp * (BW - 4) / COLS, xb = x0 + 2 + (sp + 1) * (BW - 4) / COLS, sw = Math.sin(t * 1.3 + sp + f) * .7;
+      for (let x = xa; x < xb; x++) { const u = (x - xa) / (xb - xa), yy = y + (sag + sw) * 4 * u * (1 - u); P1(x, yy, '#2a2030'); const bi = Math.round(x);
+        if (bi % 9 === 0) { const on = twinkle(t, bi * .07 + f, 2.5) > .3, c = cs[(bi / 9 + f) % 5 | 0]; R(x, yy + 1, 2, 2, on ? c : shade(c, -.55)); if (on) { bCtx.globalCompositeOperation = 'lighter'; R(x - 1, yy, 4, 4, rgba(c, .25)); bCtx.globalCompositeOperation = 'source-over'; } } } } }
+  // lanterns swinging from the roof corners
+  for (const [lx, ph] of [[x0 - 8, 0], [x0 + BW + 7, 1.3]]) { const dx = Math.round(Math.sin(t * 1.6 + ph) * 3), ly = bodyTop - 2; line(lx, ly, lx + dx, ly + 12, '#5a4a3a'); const bx = lx + dx - 3, by = ly + 12, f = .85 + .15 * Math.sin(t * 9 + ph * 5);
+    R(bx + 1, by, 5, 1, METAL_D); R(bx, by + 1, 7, 8, f > .9 ? '#ffe9a0' : '#ffc860'); R(bx, by + 1, 1, 8, '#c0402a'); R(bx + 6, by + 1, 1, 8, '#c0402a'); R(bx + 1, by + 9, 5, 1, METAL_D); P1(bx + 3, by + 10, '#c0402a');
+    bCtx.globalCompositeOperation = 'lighter'; circ(bx + 3, by + 5, 14 * f, 'rgba(255,190,100,.08)'); circ(bx + 3, by + 5, 8, 'rgba(255,200,120,.1)'); bCtx.globalCompositeOperation = 'source-over'; }
+  // string lights from house to the nearest trees (wide screens)
+  const lt = L.trees.filter(tr => tr.x < x0 - 10).sort((a, b) => b.x - a.x)[0], rt = L.trees.filter(tr => tr.x > x0 + BW + 10).sort((a, b) => a.x - b.x)[0];
+  for (const [tr, ex] of [[lt, x0 - 8], [rt, x0 + BW + 7]]) { if (!tr) continue; const ty = groundY - 70 * tr.s * .7, ey = bodyTop - 2, a = Math.min(ex, tr.x), b = Math.max(ex, tr.x), ya = ex < tr.x ? ey : ty, yb = ex < tr.x ? ty : ey;
+    for (let x = a; x <= b; x++) { const u = (x - a) / Math.max(1, b - a), y = ya + (yb - ya) * u + (10 + Math.sin(t * 1.2) * 1.5) * 4 * u * (1 - u); P1(x, y, '#2a2030'); if (Math.round(x) % 8 === 0) { const c = cs[Math.round(x) / 8 % 5 | 0], on = twinkle(t, x * .05, 2.6) > .3; R(x, y + 1, 2, 2, on ? c : shade(c, -.5)); } } }
+  // ground flowers and bushes in front
+  for (let i = 0; i < artW / 14; i++) { const x = (i * 14 + hash(i) * 10) | 0, y = groundY + 2 + (hash(i * 3) * 8 | 0), s = Math.round(Math.sin(t * 2 + i) * .8); R(x, y - 3, 1, 4, '#2f6448'); P1(x + s, y - 4, ['#ff8fb8', '#ffd27a', '#c9a0ff', '#8ad8ff'][i % 4]); }
+  for (const bx of [x0 + 6, x0 + BW - 26]) { circ(bx + 10, groundY, 8, '#1d3d36'); circ(bx + 5, groundY - 1, 6, '#25503f'); circ(bx + 15, groundY - 2, 5, '#2f6448'); }
+  // fireflies
+  for (let i = 0; i < 16; i++) { const x = (hash(i * 2.2) * artW + Math.sin(t * .5 + i) * 20 + artW) % artW, y = groundY - 10 - hash(i * 4.4) * 80 + Math.sin(t * .9 + i * 2) * 8, b = twinkle(t, hash(i * 6.6), 2);
+    if (b > .35) { P1(x, y, '#e0ff8a'); bCtx.globalCompositeOperation = 'lighter'; R(x - 1, y - 1, 3, 3, `rgba(220,255,140,${.2 * b})`); bCtx.globalCompositeOperation = 'source-over'; } }
+  // creation magic burst
+  if (S.fx) { const k = (t - (S.fx.t0 ?? (S.fx.t0 = t))) / 1.2, r = slotRect(S.fx.slot); if (k > 1) S.fx = null; else { const cxx = r.x + r.w / 2, cyy = r.y + r.h / 2;
+      bCtx.globalAlpha = Math.max(0, 1 - k * 1.3); R(r.x, r.y, r.w, r.h, '#fff6d0'); bCtx.globalAlpha = 1;
+      for (let j = 0; j < 24; j++) { const a = j / 24 * TAU + k, d = 10 + k * 90, x = cxx + Math.cos(a) * d, y = cyy + Math.sin(a) * d * .7; const c = ['#ffe9a0', '#ff8fb8', '#9ae8ff'][j % 3]; P1(x, y, c); P1(x - 1, y, c); P1(x + 1, y, c); P1(x, y - 1, c); P1(x, y + 1, c); } } }
+}
+function placeSlotButtons() { const box = $('#slots'); box.innerHTML = ''; const k = L.sc;
+  for (let i = 0; i < NSLOTS; i++) { const r = slotRect(i), room = S.rooms[i], b = document.createElement('button'); b.className = 'slot' + (room ? '' : ' empty'); b.dataset.slot = i;
+    Object.assign(b.style, { left: r.x * k + 'px', top: r.y * k + 'px', width: r.w * k + 'px', height: r.h * k + 'px' });
+    const f = Math.floor(i / COLS) + 1, c = i % COLS + 1; b.setAttribute('aria-label', room ? `เข้าไปในห้อง ${room.name}` : `สร้างห้องที่ชั้น ${f} ห้อง ${c}`);
+    if (room) { const s = document.createElement('div'); s.className = 'lbl'; s.textContent = (THEMES[room.theme]?.emoji || '') + ' ' + room.name; b.appendChild(s); }
+    else { const s = document.createElement('div'); s.className = 'plus'; s.textContent = '+ สร้างห้อง'; b.appendChild(s); }
+    b.onclick = () => room ? enterRoom(i) : openCreate(i); box.appendChild(b); }
+  const sg = $('#signLbl'); sg.style.left = (L.x0 + BW / 2) * k + 'px'; sg.style.top = (L.bodyTop - 10) * k + 'px'; sg.style.fontSize = Math.max(9, Math.round(8 * k)) + 'px';
+  $('#roomCount').textContent = `${Object.keys(S.rooms).length}/${NSLOTS} ห้อง`; }
+
+/* ---------- 10) room view + decorating tools ---------- */
+const rCanvas = $('#rCanvas'), rCtx = rCanvas.getContext('2d');
+let drag = null, flashT = 0;
+function sizeRoomCanvas() { const wide = matchMedia('(min-width:900px) and (min-aspect-ratio:1/1)').matches, sw = $('#stageWrap');
+  const availW = (wide ? sw.clientWidth : window.innerWidth) - 24, availH = wide ? sw.clientHeight - 80 : Math.max(200, window.innerHeight * .4);
+  let s = Math.min(availW / RW, availH / RH); if (s >= 2) s = Math.floor(s); s = Math.max(1, s); rCanvas.style.width = RW * s + 'px'; rCanvas.style.height = RH * s + 'px'; }
+function enterRoom(slot) { if (S.busy) return; S.busy = true; const r = slotRect(slot), k = L.sc, ox = (r.x + r.w / 2) * k, oy = (r.y + r.h / 2) * k;
+  for (const el of [bCanvas, $('#slots')]) { el.style.transformOrigin = `${ox}px ${oy}px`; el.style.transform = `scale(${Math.min(L.cw / (r.w * k), L.ch / (r.h * k)) * .95})`; el.style.opacity = '0'; }
+  setTimeout(() => { S.cur = slot; S.sel = null; S.view = 'room'; $('#buildingView').classList.add('hidden'); $('#roomView').classList.remove('hidden');
+    for (const el of [bCanvas, $('#slots')]) { el.style.transition = 'none'; el.style.transform = ''; el.style.opacity = ''; el.offsetWidth; el.style.transition = ''; }
+    sizeRoomCanvas(); buildTabs(); refreshRoomUI(); flashT = performance.now(); S.busy = false; }, 430); }
+function leaveRoom() { S.view = 'building'; S.cur = null; S.sel = null; $('#roomView').classList.add('hidden'); $('#buildingView').classList.remove('hidden'); layoutBuilding(); }
+function refreshRoomUI() { const room = curRoom(); if (!room) return; const th = THEMES[room.theme];
+  $('#roomTitle').innerHTML = ''; $('#roomTitle').append(`${th.emoji} ${room.name}`); const sm = document.createElement('small'); sm.textContent = `${th.name} • ${room.items.length} ชิ้น • แตะชื่อเพื่อเปลี่ยน ✏️`; $('#roomTitle').append(sm);
+  updateSelBar(); buildPalette(); }
+function updateSelBar() { const bar = $('#selBar'), room = curRoom(); bar.innerHTML = ''; const it = room && room.items.find(i => i.u === S.sel);
+  if (!it) { const d = document.createElement('div'); d.id = 'selHint'; d.textContent = '👆 แตะของเพื่อเลือก • ลากเพื่อย้าย • แตะ/ลากของจากกล่องด้านล่างเพื่อเพิ่ม'; bar.appendChild(d); return; }
+  const d = ITEMS[it.t]; const nm = document.createElement('div'); nm.id = 'selName'; nm.textContent = d.emoji + ' ' + d.name; bar.appendChild(nm);
+  const B = (txt, title, fn, cls = '') => { const b = document.createElement('button'); b.className = 'px ' + cls; b.textContent = txt; b.title = title; b.setAttribute('aria-label', title); b.onclick = fn; bar.appendChild(b); };
+  B('🔄', 'พลิกซ้ายขวา', () => mutate(r => { const x = r.items.find(i => i.u === S.sel); if (x && !ITEMS[x.t].noFlip) x.f = !x.f; }));
+  B('⬆️', 'ไว้ด้านหน้า', () => mutate(r => { const i = r.items.findIndex(x => x.u === S.sel); if (i >= 0) r.items.push(r.items.splice(i, 1)[0]); }, '⬆️ ย้ายไปไว้ด้านหน้าสุด'));
+  B('⬇️', 'ไว้ด้านหลัง', () => mutate(r => { const i = r.items.findIndex(x => x.u === S.sel); if (i >= 0) r.items.unshift(r.items.splice(i, 1)[0]); }, '⬇️ ย้ายไปไว้ด้านหลังสุด'));
+  B('⧉', 'ทำซ้ำ', () => mutate(r => { const i = r.items.findIndex(x => x.u === S.sel); if (i < 0) return; const c = Object.assign({}, r.items[i], { u: uid(), x: Math.min(RW - 8, r.items[i].x + 6) }); r.items.splice(i + 1, 0, c); S.sel = c.u; }, '⧉ ทำซ้ำแล้ว'));
+  B('🗑️', 'ลบชิ้นนี้', () => mutate(r => { r.items = r.items.filter(x => x.u !== S.sel); S.sel = null; }, '🗑️ ลบแล้ว'), 'red'); }
+function toArt(e) { const b = rCanvas.getBoundingClientRect(); return { x: (e.clientX - b.left) / b.width * RW, y: (e.clientY - b.top) / b.height * RH }; }
+function hitItem(room, p) { for (let i = room.items.length - 1; i >= 0; i--) { const it = room.items[i], d = ITEMS[it.t]; if (!d) continue; let y0 = it.y, h = d.h;
+    if (p.x >= it.x - 1 && p.x <= it.x + d.w + 1 && p.y >= y0 - 1 && p.y <= y0 + h + 1) { if (d.layer === 0 && room.items.some((o, j) => j > i && ITEMS[o.t].layer !== 0 && p.x >= o.x && p.x <= o.x + ITEMS[o.t].w && p.y >= o.y && p.y <= o.y + ITEMS[o.t].h)) continue; return it; } } return null; }
+rCanvas.addEventListener('pointerdown', e => { const room = curRoom(); if (!room) return; e.preventDefault(); const p = toArt(e), it = hitItem(room, p);
+  if (it) { S.sel = it.u; drag = { u: it.u, dx: p.x - it.x, dy: p.y - it.y, before: JSON.stringify(room), moved: false, sx: e.clientX, sy: e.clientY }; rCanvas.setPointerCapture(e.pointerId); rCanvas.style.cursor = 'grabbing'; }
+  else S.sel = null; updateSelBar(); });
+rCanvas.addEventListener('pointermove', e => { if (!drag) return; const room = curRoom(), it = room && room.items.find(i => i.u === drag.u); if (!it) return; const p = toArt(e), d = ITEMS[it.t];
+  if (!drag.moved && Math.hypot(e.clientX - drag.sx, e.clientY - drag.sy) < 4) return; drag.moved = true;
+  it.x = Math.round(Math.max(-d.w / 2, Math.min(RW - d.w / 2, p.x - drag.dx))); it.y = Math.round(Math.max(d.anchor === 'ceiling' ? 0 : -4, Math.min(RH - d.h + 2, p.y - drag.dy))); });
+function endDrag() { if (!drag) return; const room = curRoom(); if (drag.moved && room) { const h = S.hist[room.id] || (S.hist[room.id] = []); h.push(drag.before); if (h.length > 40) h.shift(); save(); } drag = null; rCanvas.style.cursor = 'grab'; }
+rCanvas.addEventListener('pointerup', endDrag); rCanvas.addEventListener('pointercancel', endDrag);
+// keyboard helpers on desktop
+window.addEventListener('keydown', e => { if (S.view !== 'room' || /INPUT|TEXTAREA/.test(document.activeElement.tagName)) return;
+  if ((e.key === 'Delete' || e.key === 'Backspace') && S.sel) mutate(r => { r.items = r.items.filter(x => x.u !== S.sel); S.sel = null; });
+  if ((e.ctrlKey || e.metaKey) && e.key === 'z') { e.preventDefault(); undo(); } });
+
+function buildTabs() { const tabs = $('#tabs'); tabs.innerHTML = ''; for (const c of CATS) { const b = document.createElement('button'); b.className = 'px tab' + (S.tab === c.id ? ' on' : ''); b.textContent = c.emoji + ' ' + c.name;
+    b.onclick = () => { S.tab = c.id; buildTabs(); buildPalette(); $('#palette').scrollLeft = 0; $('#palette').scrollTop = 0; }; tabs.appendChild(b); } }
+function sect(txt) { const d = document.createElement('div'); d.className = 'sect'; d.textContent = txt; return d; }
+function swatchBtn(label, drawFn, onTap, on) { const b = document.createElement('button'); b.className = 'pi' + (on ? ' on' : ''); const cv = document.createElement('canvas'); cv.width = 32; cv.height = 32; const ctx = cv.getContext('2d'); ctx.imageSmoothingEnabled = false;
+  const prev = C; C = ctx; drawFn(ctx); C = prev; const sp = document.createElement('span'); sp.textContent = label; b.append(cv, sp); b.onclick = onTap; return b; }
+function buildPalette() { const pal = $('#palette'), room = curRoom(); if (!room) return; const keepL = pal.scrollLeft, keepT = pal.scrollTop; pal.innerHTML = '';
+  if (S.tab === 'room') {
+    pal.appendChild(sect('ธีมห้อง'));
+    for (const id in THEMES) { const th = THEMES[id]; pal.appendChild(swatchBtn(th.name, ctx => { const tmp = tmpCanvas(RW, RH, 'sw'); renderRoom(tmp.getContext('2d'), { id: 'sw' + id, theme: id, wall: th.wall, floor: th.floor, view: th.view, items: [], dark: .2 }, 1); ctx.imageSmoothingEnabled = false; ctx.drawImage(tmp, 40, 30, 48, 48, 0, 0, 32, 32); ctx.font = '14px sans-serif'; ctx.fillText(th.emoji, 8, 22); },
+      () => mutate(r => { Object.assign(r, { theme: id, wall: th.wall, floor: th.floor, view: th.view, accent: null, dark: th.dark }); }, `🎨 เปลี่ยนธีมเป็น ${th.emoji}${th.name}`), room.theme === id)); }
+    pal.appendChild(sect('วอลเปเปอร์'));
+    for (const id in WALLS) pal.appendChild(swatchBtn(WALLS[id].name, ctx => { const tmp = tmpCanvas(RW, RH, 'sw2'); const c2 = tmp.getContext('2d'); const prev = C; C = c2; WALLS[id].draw(1, roomPalette(room)); C = prev; ctx.drawImage(tmp, 20, 20, 32, 32, 0, 0, 32, 32); }, () => mutate(r => { r.wall = id; }, '🧱 เปลี่ยนวอลเปเปอร์แล้ว'), room.wall === id));
+    pal.appendChild(sect('พื้น'));
+    for (const id in FLOORS) pal.appendChild(swatchBtn(FLOORS[id].name, ctx => { const tmp = tmpCanvas(RW, RH, 'sw3'); const c2 = tmp.getContext('2d'); const prev = C; C = c2; FLOORS[id].draw(1, roomPalette(room)); C = prev; ctx.drawImage(tmp, 10, FY, 28, 28, 0, 0, 32, 32); }, () => mutate(r => { r.floor = id; }, '🟫 เปลี่ยนพื้นแล้ว'), room.floor === id));
+    pal.appendChild(sect('สีหลัก'));
+    for (const c of COLORS) pal.appendChild(swatchBtn('สี' + c.kw[0], ctx => { ctx.fillStyle = '#120c24'; ctx.fillRect(0, 0, 32, 32); ctx.fillStyle = c.c; ctx.fillRect(6, 6, 20, 20); ctx.fillStyle = shade(c.c, .3); ctx.fillRect(6, 6, 20, 3); }, () => mutate(r => { r.accent = c.c; }, '🖌️ เปลี่ยนสีหลักแล้ว'), room.accent === c.c));
+    pal.appendChild(sect('แสง'));
+    pal.appendChild(swatchBtn('มืดลง', ctx => { ctx.font = '22px sans-serif'; ctx.fillText('🌑', 4, 25); }, () => mutate(r => { r.dark = Math.min(.75, (r.dark ?? .5) + .08); }, '🌑 หรี่ไฟลง')));
+    pal.appendChild(swatchBtn('สว่างขึ้น', ctx => { ctx.font = '22px sans-serif'; ctx.fillText('🌕', 4, 25); }, () => mutate(r => { r.dark = Math.max(.12, (r.dark ?? .5) - .08); }, '🌕 สว่างขึ้น')));
+    pal.scrollLeft = keepL; pal.scrollTop = keepT; return; }
+  if (S.tab === 'window') pal.appendChild(sect('หน้าต่าง'));
+  if (S.tab === 'drops') { const h = sect('✨ ของใหม่ — ออกทีละชิ้นทุก 10 นาที'); h.classList.add('dropTimerS'); pal.appendChild(h); updateDropUI(); }
+  const ids = Object.keys(ITEMS).filter(k => ITEMS[k].cat === S.tab); if (S.tab === 'drops') ids.reverse();
+  for (const id of ids) { const d = ITEMS[id]; const b = document.createElement('button'); b.className = 'pi'; b.dataset.type = id; b.setAttribute('aria-label', 'เพิ่ม' + d.name);
+    const cv = document.createElement('canvas'); drawItemIcon(cv, id, room); const sp = document.createElement('span'); sp.textContent = d.drop ? d.drop.short : d.name; b.title = d.name; if (d.drop && d.drop.i >= DROPS.seen - 3) b.classList.add('on'); b.append(cv, sp); attachPaletteDrag(b, id); pal.appendChild(b); }
+  if (S.tab === 'window') { pal.appendChild(sect('วิวนอกหน้าต่าง'));
+    for (const v in VIEWS) pal.appendChild(swatchBtn(VIEWS[v].name, ctx => { const src = drawViewInto(v, 32, 32, 1, 3); ctx.drawImage(src, 0, 0); }, () => mutate(r => { r.view = v; }, `🪟 วิว: ${VIEWS[v].name}`), room.view === v)); }
+  pal.scrollLeft = keepL; pal.scrollTop = keepT; }
+function attachPaletteDrag(btn, type) { let st = null, ghost = null;
+  btn.addEventListener('pointerdown', e => { st = { x: e.clientX, y: e.clientY, id: e.pointerId, type: e.pointerType, drag: false }; });
+  btn.addEventListener('pointermove', e => { if (!st) return; const dx = e.clientX - st.x, dy = e.clientY - st.y;
+    if (!st.drag) { const horizontalStrip = getComputedStyle($('#palette')).gridAutoFlow.includes('column');
+      if ((st.type === 'mouse' && Math.hypot(dx, dy) > 6) || (horizontalStrip ? (Math.abs(dy) > 10 && Math.abs(dy) > Math.abs(dx) * 1.2) : (Math.abs(dx) > 12 && Math.abs(dx) > Math.abs(dy) * 1.2))) {
+        st.drag = true; try { btn.setPointerCapture(st.id); } catch (_) { } ghost = document.createElement('canvas'); ghost.id = 'ghost'; drawItemIcon(ghost, type, curRoom());
+        const rect = rCanvas.getBoundingClientRect(), sc = rect.width / RW; ghost.style.width = ghost.width * sc + 'px'; ghost.style.height = ghost.height * sc + 'px'; document.body.appendChild(ghost); } }
+    if (st.drag && ghost) { e.preventDefault(); ghost.style.left = e.clientX + 'px'; ghost.style.top = e.clientY + 'px'; } });
+  const finish = (e, cancelled) => { if (!st) return; const s = st; st = null; if (ghost) { ghost.remove(); ghost = null; }
+    if (s.drag) { if (cancelled) return; const b = rCanvas.getBoundingClientRect(); if (e.clientX >= b.left && e.clientX <= b.right && e.clientY >= b.top && e.clientY <= b.bottom) { const p = toArt(e); p.y += ITEMS[type].h * .3; mutate(r => { const it = addItemToRoom(r, type, p); S.sel = it.u; }, `✨ วาง${ITEMS[type].name}แล้ว`); flashT = performance.now(); } return; }
+    if (!cancelled && Math.hypot(e.clientX - s.x, e.clientY - s.y) < 10) { mutate(r => { const it = addItemToRoom(r, type); S.sel = it.u; }, `✨ เพิ่ม${ITEMS[type].emoji}${ITEMS[type].name}แล้ว — ลากเพื่อย้ายได้เลย`); } };
+  btn.addEventListener('pointerup', e => finish(e, false)); btn.addEventListener('pointercancel', e => finish(e, true)); btn.addEventListener('contextmenu', e => e.preventDefault()); }
+function drawRoomView(t) { const room = curRoom(); if (!room) return; const fl = Math.max(0, 1 - (performance.now() - flashT) / 350) * .5; renderRoom(rCtx, room, t, { sel: S.sel, flash: fl }); }
+
+/* ---------- UI: create modal, voice, dialogs, toast ---------- */
+const EXAMPLES = ['ห้องสมุดเวทมนตร์ มีชั้นหนังสือ แมว โคมไฟเยอะๆ', 'สวนเรือนกระจก ต้นไม้เยอะๆ ไฟประดับ เห็ดเรืองแสง', 'ห้องนอนดูดาว สีชมพู มีกล้องดูดาว วิวแสงเหนือ',
+  'คาเฟ่ชายามค่ำ แมว 2 ตัว เทียนหอม วิวเมือง', 'ห้องปรุงยาแม่มด หม้อปรุงยา นกฮูก ขวดยา 2 ชั้น', 'cozy living room with fireplace, sofa and 2 cats',
+  'ห้องสายรุ้ง Pride ธงสายรุ้ง ไฟสายรุ้ง หัวใจนีออน ยูนิคอร์น', 'ห้องชิลล์ยามดึก บีนแบก 2 ใบ แผ่นเสียง ลาวาแลมป์ ป้ายนีออน', 'rainbow pride room with neon heart and 2 plants', 'chill lounge with lava lamp, record player and beanbags'];
+let createSlot = null;
+function openCreate(slot) { if (S.busy) return; createSlot = slot; const f = Math.floor(slot / COLS) + 1, c = slot % COLS + 1; $('#createWhere').textContent = `📍 ชั้น ${f} • ห้องที่ ${c} — สร้างได้ทีละห้องนะ`;
+  $('#createPrompt').value = ''; const ch = $('#chips'); ch.innerHTML = ''; for (const ex of EXAMPLES) { const b = document.createElement('button'); b.className = 'px chip'; b.textContent = ex; b.onclick = () => { $('#createPrompt').value = ex; }; ch.appendChild(b); }
+  $('#createModal').classList.remove('hidden'); }
+function closeCreate() { $('#createModal').classList.add('hidden'); stopVoice(); }
+async function doCreate(prompt) { if (createSlot == null || S.rooms[createSlot]) return; const slot = createSlot; $('#createGo').disabled = true;
+  try { const spec = await generateRoomFromPrompt(prompt); const names = Object.values(S.rooms).map(r => r.name); let nm = spec.name, n = 2; while (names.includes(nm)) nm = spec.name + ' ' + n++; spec.name = nm;
+    const room = newRoomFromSpec(spec, slot); S.rooms[slot] = room; save(); closeCreate(); S.fx = { slot, t0: null }; placeSlotButtons();
+    toast(`🔮 AI เสก “${room.name}” แล้ว! ${spec.matched || !prompt ? '' : '(ไม่เจอธีมที่ตรง เลยเลือกห้องนั่งเล่นให้) '}${spec.summary}`, 3800); setTimeout(() => enterRoom(slot), 1300);
+  } finally { $('#createGo').disabled = false; } }
+$('#createGo').onclick = () => { const p = $('#createPrompt').value.trim(); if (!p) { toast('✍️ พิมพ์หรือพูดว่าอยากได้ห้องแบบไหนก่อนนะ หรือกด 🎲 สุ่มห้อง'); return; } doCreate(p); };
+$('#createRandom').onclick = () => doCreate(pick(Object.values(THEMES)).name);
+$('#createCancel').onclick = closeCreate;
+$('#createModal').addEventListener('click', e => { if (e.target.id === 'createModal') closeCreate(); });
+let rec = null;
+function stopVoice() { if (rec) { try { rec.stop(); } catch (_) { } rec = null; } document.querySelectorAll('.mic').forEach(b => b.classList.remove('rec')); }
+function startVoice(btn, target, onFinal) { if (rec) { stopVoice(); return; } const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) { toast('😢 เบราว์เซอร์นี้ยังไม่รองรับการสั่งด้วยเสียง ลองแตะช่องพิมพ์ แล้วกดไมค์บนคีย์บอร์ดมือถือเพื่อพูดแทนได้นะ', 4200); target.focus(); return; }
+  try { rec = new SR(); rec.lang = 'th-TH'; rec.interimResults = true; rec.continuous = false; rec.maxAlternatives = 1; btn.classList.add('rec'); toast('🎤 กำลังฟัง... พูดได้เลย');
+    rec.onresult = e => { let txt = '', fin = false; for (let i = 0; i < e.results.length; i++) { txt += e.results[i][0].transcript; fin = e.results[i].isFinal; } target.value = txt; if (fin && onFinal) onFinal(txt); };
+    rec.onerror = e => { toast(e.error === 'not-allowed' ? '🎤 ยังไม่ได้อนุญาตไมโครโฟน ลองเปิดสิทธิ์ในการตั้งค่าเบราว์เซอร์' : '🎤 ฟังไม่ชัด ลองอีกครั้งนะ'); };
+    rec.onend = () => { btn.classList.remove('rec'); rec = null; }; rec.start(); } catch (err) { stopVoice(); toast('🎤 เปิดไมค์ไม่ได้: ' + err.message); } }
+$('#createMic').onclick = () => startVoice($('#createMic'), $('#createPrompt'));
+function sendRoomCmd() { const inp = $('#roomCmd'), txt = inp.value.trim(); if (!txt) { toast('✍️ พิมพ์คำสั่ง เช่น “เพิ่มต้นไม้ 2 ต้น”'); return; }
+  if (/^(ย้อน|undo)/i.test(txt)) { undo(); inp.value = ''; return; }
+  const room = curRoom(); const before = JSON.stringify(room); const msg = applyRoomCommand(room, txt);
+  if (JSON.stringify(room) !== before) { const h = S.hist[room.id] || (S.hist[room.id] = []); h.push(before); save(); S.sel = null; refreshRoomUI(); flashT = performance.now(); inp.value = ''; }
+  toast('🔮 ' + msg, 3600); }
+$('#roomSend').onclick = sendRoomCmd; $('#roomCmd').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); sendRoomCmd(); } });
+$('#roomMic').onclick = () => startVoice($('#roomMic'), $('#roomCmd'), () => setTimeout(sendRoomCmd, 300));
+$('#undoBtn').onclick = undo;
+$('#autoBtn').onclick = () => mutate(r => { autoDecorate(r); S.sel = null; flashT = performance.now(); }, '🎲 สุ่มจัดห้องให้ใหม่แล้ว!');
+$('#relayoutBtn').onclick = () => mutate(r => { relayout(r); S.sel = null; }, '🧩 จัดตำแหน่งใหม่ให้แล้ว');
+$('#clearBtn').onclick = async () => { const ok = await dialog({ title: '🧹 ล้างของทั้งหมด?', body: 'ของทุกชิ้นจะหายไป (ยกเว้นหน้าต่าง) กด ↩️ ย้อนกลับได้', buttons: [['ยกเลิก', ''], ['ล้างเลย', 'red', 'ok']] });
+  if (ok.btn === 'ok') mutate(r => { r.items = r.items.filter(i => ITEMS[i.t].cat === 'window'); S.sel = null; }, '🧹 ล้างของแล้ว'); };
+$('#backBtn').onclick = leaveRoom;
+$('#roomTitle').onclick = renameRoom;
+async function renameRoom() { const room = curRoom(); if (!room) return; const r = await dialog({ title: '✏️ เปลี่ยนชื่อห้อง', input: room.name, buttons: [['ยกเลิก', ''], ['บันทึก', 'gold', 'ok']] });
+  if (r.btn === 'ok' && r.value.trim()) { room.name = r.value.trim().slice(0, 30); save(); refreshRoomUI(); toast('✏️ เปลี่ยนชื่อเป็น “' + room.name + '” แล้ว'); } }
+$('#roomMenuBtn').onclick = async () => { const room = curRoom(); const r = await dialog({ title: '⋯ เมนูห้อง', body: room.name, list: true, buttons: [['✏️ เปลี่ยนชื่อห้อง', '', 'rename'], ['🎨 เปลี่ยนธีม / ผนัง / พื้น', '', 'theme'], ['🗑️ ลบห้องนี้', 'red', 'del'], ['ปิด', '', '']] });
+  if (r.btn === 'rename') renameRoom(); if (r.btn === 'theme') { S.tab = 'room'; buildTabs(); buildPalette(); }
+  if (r.btn === 'del') { const c = await dialog({ title: '🗑️ ลบห้อง “' + room.name + '”?', body: 'ห้องนี้และของทั้งหมดจะหายไปถาวร ย้อนกลับไม่ได้นะ', buttons: [['ไม่ลบ', ''], ['ลบห้อง', 'red', 'ok']] });
+    if (c.btn === 'ok') { delete S.rooms[S.cur]; delete thumbs[S.cur]; save(); leaveRoom(); toast('🗑️ ลบห้องแล้ว ช่องนี้ว่างให้สร้างใหม่ได้'); } } };
+$('#helpBtn').onclick = () => dialog({ title: '❔ วิธีเล่น', body: `<b>1.</b> แตะ “+ สร้างห้อง” ในช่องว่าง แล้วพิมพ์หรือพูดว่าอยากได้ห้องแบบไหน AI จะเลือกธีมและจัดของให้<br><b>2.</b> แตะห้องเพื่อซูมเข้าไป ลากของเพื่อย้าย แตะของในกล่องเพื่อเพิ่ม<br><b>3.</b> สั่ง AI ในห้องได้ เช่น <i>เพิ่มต้นไม้ 2 ต้น • ลบแมว • เปลี่ยนวิวเป็นทะเล • เปลี่ยนธีมเป็นคาเฟ่ • เปลี่ยนสีเป็นสีชมพู • สุ่ม • จัดใหม่</i><br><b>4.</b> เกมเซฟอัตโนมัติในเครื่อง<br><br>ธีมที่มี: ${Object.values(THEMES).map(t => t.emoji + t.name).join(' • ')}`, html: true, buttons: [['เข้าใจแล้ว ✨', 'gold', 'ok']] });
+function dialog({ title, body = '', input = null, buttons = [['ตกลง', 'gold', 'ok']], html = false, list = false }) { return new Promise(res => { const card = $('#dlgCard'); card.innerHTML = '';
+  const h = document.createElement('h2'); h.textContent = title; card.appendChild(h); if (body) { const p = document.createElement('p'); if (html) p.innerHTML = body; else p.textContent = body; card.appendChild(p); }
+  let inp = null; if (input != null) { inp = document.createElement('input'); inp.className = 'txt'; inp.value = input; inp.maxLength = 30; card.appendChild(inp); setTimeout(() => { inp.focus(); inp.select(); }, 50); }
+  const row = document.createElement('div'); row.className = list ? 'menuList' : 'row'; row.style.marginTop = '12px';
+  const close = (btn) => { $('#dlg').classList.add('hidden'); res({ btn, value: inp ? inp.value : '' }); };
+  for (const [txt, cls, val] of buttons) { const b = document.createElement('button'); b.className = 'px ' + (cls || ''); b.textContent = txt; b.onclick = () => close(val || ''); row.appendChild(b); }
+  if (inp) inp.addEventListener('keydown', e => { if (e.key === 'Enter') close('ok'); }); card.appendChild(row); $('#dlg').classList.remove('hidden');
+  $('#dlg').onclick = e => { if (e.target.id === 'dlg') close(''); }; }); }
+let toastTimer = 0;
+function toast(msg, ms = 2600) { const el = $('#toast'); el.textContent = msg; el.classList.remove('off'); clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.add('off'), ms); }
+
+/* ---------- 11) procedural "ของใหม่" drops: ONE new item every 10 minutes (runs locally, no server, no quota) ----------
+   Drop #i is generated deterministically from its index (template + palette + optional fictional brand), so the same
+   catalogue appears on every device; only the start time is stored. Items unlock one by one while the page is open,
+   and when you return after a break each missed item arrives separately (own toast). */
+const DROP_MS = 10 * 60 * 1000, DROP_KEY = 'magicRooms.drops.v1', DROP_MAX = 300;
+const DPAL = [['ลาเวนเดอร์', '#9a7ad8', '#ffd0f0', '#6a5a8a'], ['พีช', '#ffb090', '#fff0a0', '#a06a50'], ['มิ้นต์', '#7ad8b8', '#c8fff0', '#4a8a7a'], ['ราตรี', '#3a4a9a', '#ffe066', '#2a2a58'], ['ชมพูหวาน', '#ff8fb8', '#ffffff', '#a05a78'],
+  ['ทองอุ่น', '#e0b040', '#fff6c0', '#8a6a2a'], ['ฟ้าใส', '#6ab8f0', '#e0f4ff', '#3a6a98'], ['ส้มอบอุ่น', '#f09040', '#ffe0a0', '#8a5028'], ['เขียวป่า', '#5aa86a', '#d0ffa8', '#2e6a3c'], ['ม่วงเวท', '#7a4ab8', '#7affe0', '#3e2a68']];
+// fictional in-game brands (invented names, no real trademarks)
+const BRANDS = [{ n: 'มูนเบรว', c: '#ffe066' }, { n: 'สตาร์นอร์ด', c: '#7ad8ff' }, { n: 'ลูมี่ เฮาส์', c: '#ff8fb8' }, { n: 'โนวา ลีฟ', c: '#8aff9a' }, { n: 'มิสต์แอนด์มอส', c: '#c8a0ff' }, { n: 'ฮาร์ทเวิร์ล', c: '#ff8a6a' }];
+function dpat(kind, x0, y0, w, h, c1, c2, inside) { for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { if (inside && !inside(x, y)) continue;
+    const on = kind === 0 ? x % 4 < 2 : kind === 1 ? (x + y * 2) % 5 === 0 : kind === 2 ? ((x >> 1) + (y >> 1)) & 1 : (x % 6 === 3 && y % 4 === 1) || (x % 6 === 0 && y % 4 === 3); if (on) P1(x0 + x, y0 + y, c2); } }
+const NEONICON = { star: ['....#....', '....#....', '...###...', '#########', '.#######.', '..#####..', '..##.##..', '.##...##.', '.#.....#.'], bolt: ['...###', '..###.', '.###..', '######', '..###.', '.##...', '##....'],
+  cloud: ['...###....', '..#####.#.', '.#########', '##########', '.########.'], flower: ['..#.#..', '.#####.', '..###..', '.#####.', '..#.#..', '...#...', '...#...'] };
+const DTEMPL = [
+  { id: 'lamp', name: 'โคมไฟตั้งโต๊ะ', cat: 'light', w: 10, h: 15, anchor: 'surface', glow: 1,
+    draw(t, it, s, r) { R(3, 13, 4, 2, s.c3); R(4, 8, 2, 5, shade(s.c3, .2)); for (let k = 0; k < 7; k++) { const w = 4 + k, x = Math.round(5 - w / 2); R(x, k + 1, w, 1, k % 2 ? s.c1 : shade(s.c1, .15)); } R(4, 0, 2, 1, s.c3); if (r.pat < 2) dpat(r.pat, 3, 1, 5, 7, s.c1, shade(s.c1, -.25), (x, y) => y > 1); P1(5, 8, s.c2); },
+    glows(t, it, s) { return [{ x: 5, y: 6, r: 20 * flick(t, it), c: s.c2, i: .9 }]; } },
+  { id: 'pouf', name: 'พูฟกลม', cat: 'furniture', w: 18, h: 11, anchor: 'floor',
+    draw(t, it, s, r) { ell(9, 7, 8, 4, shade(s.c1, -.3)); ell(9, 5, 8, 4, s.c1); dpat(r.pat, 2, 2, 14, 7, s.c1, s.c2, (x, y) => ((x - 7) * (x - 7)) / 49 + ((y - 3) * (y - 3)) / 12 < 1); ell(7, 2, 3, 1, shade(s.c1, .3)); P1(9, 4, shade(s.c1, -.45)); P1(9, 5, shade(s.c1, -.45)); } },
+  { id: 'vase', name: 'กระถางต้นไม้เล็ก', cat: 'plant', w: 11, h: 15, anchor: 'surface',
+    draw(t, it, s, r) { const sw = sway(t, it, 1.8, 1); if (r.kind === 0) { for (let k = 0; k < 4; k++) line(5, 8, 1 + k * 3 + sw, 1 + (k % 2) * 2, LEAF); circ(5 + sw, 3, 2, LEAF_L); } else if (r.kind === 1) { for (const [x, y] of [[2, 3], [5, 1], [8, 3]]) { line(5, 8, x + sw, y + 1, LEAF_D); P1(x + sw - 1, y, s.c2); P1(x + sw + 1, y, s.c2); P1(x + sw, y - 1, s.c2); P1(x + sw, y + 1, s.c2); P1(x + sw, y, '#fff6c0'); } } else { circ(5 + sw, 4, 4, LEAF_D); circ(4 + sw, 3, 3, LEAF); P1(6 + sw, 2, LEAF_L); circ(8 + sw, 5, 2, LEAF); }
+      R(2, 8, 7, 7, s.c1); R(1, 8, 9, 2, shade(s.c1, .2)); R(2, 11, 7, 1, s.c2); R(2, 14, 7, 1, shade(s.c1, -.3)); } },
+  { id: 'frame', name: 'กรอบภาพ', cat: 'decor', w: 17, h: 15, anchor: 'wall',
+    draw(t, it, s, r) { R(0, 0, 17, 15, s.c3); R(1, 1, 15, 13, shade(s.c3, .35)); R(2, 2, 13, 11, '#14123a'); const k = r.kind % 4;
+      if (k === 0) { circ(10, 6, 3, s.c2); circ(11, 5, 2, '#14123a'); P1(4, 4, '#fff'); P1(6, 9, '#fff'); } else if (k === 1) { heartMini(7, 5, s.c1); R(6, 5, 5, 2, s.c1); P1(8, 9, s.c1); } else if (k === 2) { for (let x = 2; x < 15; x++) P1(x, 8 + Math.round(Math.sin(x * .8 + t * 2) * 1.5), s.c2); for (let x = 2; x < 15; x++) P1(x, 10 + Math.round(Math.sin(x * .8 + t * 2 + 1) * 1.5), s.c1); } else { R(4, 9, 3, 4, s.c1); R(6, 7, 3, 6, shade(s.c1, -.2)); R(9, 8, 4, 5, s.c1); P1(11, 4, s.c2); }
+      if (twinkle(t, r.kind * .1, 2) > .6) P1(4 + r.kind % 8, 3, '#fff'); } },
+  { id: 'jar', name: 'เทียนหอมในโหล', cat: 'light', w: 9, h: 11, anchor: 'surface',
+    draw(t, it, s, r) { R(1, 4, 7, 7, rgba(s.c1, .55)); R(1, 4, 1, 7, s.c1); R(7, 4, 1, 7, s.c1); R(1, 10, 7, 1, shade(s.c1, -.3)); R(1, 3, 7, 1, s.c3); R(2, 7, 5, 3, s.c2); const f = Math.sin(t * 12 + r.kind) > 0; R(4, 5, 1, 2, '#f4ecd8'); P1(4, 4, f ? '#ffd060' : '#ff9a3a'); P1(f ? 4 : 5, 3, '#ffe9a0'); },
+    glows(t, it, s) { return [{ x: 4, y: 5, r: 15 * flick(t, it), c: '#ffb860', i: .8 }]; } },
+  { id: 'rug', name: 'พรมวงกลมลายน่ารัก', cat: 'furniture', w: 42, h: 10, anchor: 'floor', layer: 0, shadow: false,
+    draw(t, it, s, r) { ell(21, 5, 20, 4, shade(s.c1, -.3)); ell(21, 5, 18, 3, s.c1); dpat(r.pat, 4, 2, 34, 6, s.c1, s.c2, (x, y) => ((x - 17) * (x - 17)) / 289 + ((y - 3) * (y - 3)) / 9 < 1); ell(21, 5, 9, 2, s.c2); ell(21, 5, 7, 1, shade(s.c1, .1)); for (let x = 2; x < 40; x += 3) P1(x, 9, shade(s.c1, -.5)); } },
+  { id: 'sidetable', name: 'โต๊ะข้างเตียง', cat: 'furniture', w: 16, h: 16, anchor: 'floor', surface: 0,
+    draw(t, it, s, r) { ell(8, 1, 8, 2, shade(s.c3, .3)); R(1, 1, 14, 1, s.c1); R(7, 3, 2, 10, s.c3); R(3, 6, 10, 1, s.c3); R(4, 13, 8, 2, shade(s.c3, -.2)); R(2, 15, 12, 1, shade(s.c3, -.4)); P1(8, 1, s.c2); } },
+  { id: 'shelf', name: 'ชั้นติดผนังจิ๋ว', cat: 'decor', w: 25, h: 14, anchor: 'wall',
+    draw(t, it, s, r) { R(0, 11, 25, 2, s.c3); R(0, 11, 25, 1, shade(s.c3, .3)); R(3, 13, 2, 1, shade(s.c3, -.3)); R(20, 13, 2, 1, shade(s.c3, -.3));
+      R(2, 5, 3, 6, s.c1); R(5, 3, 3, 8, s.c2); R(8, 6, 3, 5, shade(s.c1, -.2)); if (r.kind % 2) { R(14, 7, 5, 4, s.c1); circ(16, 5, 2, LEAF); circ(17, 4, 1, LEAF_L); } else { R(14, 4, 3, 7, '#9ab8d0'); P1(15, 3, s.c2); R(19, 8, 4, 3, s.c1); }
+      if (twinkle(t, r.kind * .17, 2.2) > .55) P1(10 + r.kind % 5, 2, '#fff6c8'); } },
+  { id: 'plush', name: 'ตุ๊กตาผ้า', cat: 'decor', w: 11, h: 12, anchor: 'surface',
+    draw(t, it, s, r) { const c = s.c1, d = shade(c, -.25), l = shade(c, .3), k = r.kind % 3; ell(5, 8, 4, 3, c); ell(5, 9, 2, 2, l); circ(5, 4, 3, c); R(2, 10, 2, 2, d); R(7, 10, 2, 2, d);
+      if (k === 0) { circ(2, 1, 1, c); circ(8, 1, 1, c); } else if (k === 1) { R(2, -2, 2, 4, c); R(7, -2, 2, 4, c); P1(3, -1, '#ffb0c8'); P1(7, -1, '#ffb0c8'); } else { P1(2, 0, c); R(2, 1, 2, 1, c); P1(8, 0, c); R(7, 1, 2, 1, c); }
+      const bl = ((t * 1000 + r.kind * 311) % 4000) < 140; if (bl) { R(3, 4, 1, 1, d); R(7, 4, 1, 1, d); } else { P1(3, 4, '#2a2030'); P1(7, 4, '#2a2030'); } P1(5, 5, '#e08a9a'); R(4, 7, 3, 1, s.c2); P1(5, 8, s.c2); } },
+  { id: 'chime', name: 'วินด์ไชม์ดาว', cat: 'decor', w: 14, h: 25, anchor: 'ceiling',
+    draw(t, it, s, r) { const a = Math.sin(t * 1.4 + r.kind) * 1.5; R(2, 0, 10, 1, s.c3); R(3, 1, 8, 1, shade(s.c3, .3)); for (let k = 0; k < 5; k++) { const x = 3 + k * 2, len = 8 + (k % 3) * 4, sx = Math.round(x + a * (len / 14)); line(x, 2, sx, 2 + len, '#c8b8a0'); R(sx - 1 + 0, 2 + len, 2, 4 + (k % 2) * 2, k % 2 ? s.c1 : s.c2); }
+      if (twinkle(t, r.kind * .3, 3) > .6) P1(Math.round(7 + a), 22, '#fff6c8'); },
+    glows(t, it, s) { return [{ x: 7, y: 14, r: 10, c: s.c2, i: .3 }]; } },
+  { id: 'neon', name: 'ป้ายนีออนเล็ก', cat: 'light', w: 12, h: 11, anchor: 'wall',
+    draw(t, it, s, r) { const key = ['star', 'bolt', 'cloud', 'flower'][r.kind % 4], on = neonOn(t, it, r.kind); neonBmp(NEONICON[key], s.c2 === '#ffffff' ? s.c1 : s.c2, on ? null : () => true); },
+    glows(t, it, s) { return [{ x: 6, y: 5, r: 20, c: s.c2 === '#ffffff' ? s.c1 : s.c2, i: neonOn(t, it, 1) ? .85 : .2 }]; } },
+  { id: 'orb', name: 'โหลแสงเวท', cat: 'light', w: 9, h: 11, anchor: 'surface',
+    draw(t, it, s, r) { R(2, 0, 5, 2, s.c3); circ(4, 6, 4, rgba(s.c1, .5)); circ(4, 6, 3, rgba(s.c2, .35)); P1(2, 4, '#ffffff'); for (let k = 0; k < 4; k++) { const ph = (t * .6 + k * .25 + r.kind) % 1; P1(2 + (k * 2) % 5 + Math.round(Math.sin(ph * 6 + k)), 9 - ph * 7, rgba(s.c2, 1 - ph)); } R(1, 10, 7, 1, shade(s.c3, -.2)); },
+    glows(t, it, s) { return [{ x: 4, y: 6, r: 14 + Math.sin(t * 2) * 1.5, c: s.c2, i: .75 }]; } },
+];
+function genDrop(i) { const tp = DTEMPL[i % DTEMPL.length], pal = DPAL[Math.floor(hash(i * 3.7 + 1) * DPAL.length)], br = (i % 3 === 2) ? BRANDS[Math.floor(hash(i * 5.1 + 2) * BRANDS.length)] : null;
+  const s = { c1: pal[1], c2: pal[2], c3: pal[3] }, r = { pat: Math.floor(hash(i * 7.3 + 3) * 4), kind: Math.floor(hash(i * 11.9 + 4) * 6) };
+  const full = (br ? br.n + ' ' : '') + tp.name + ' สี' + pal[0] + ' #' + (i + 1);
+  return { id: 'drop' + i, i, name: full, short: tp.name + (br ? ' ✦' : ''), brand: br, d: {
+    name: full, emoji: br ? '🏷️' : '🎁', cat: 'drops', w: tp.w, h: tp.h, anchor: tp.anchor, layer: tp.layer, surface: tp.surface, shadow: tp.shadow, kw: [full.toLowerCase()], fam: tp.cat,
+    draw(t, it, P, room) { tp.draw(t, it, s, r); if (br) { R(tp.w - 3, tp.h - 3, 3, 2, br.c); P1(tp.w - 2, tp.h - 3, '#ffffff'); } },
+    glows: tp.glows ? (t, it, P) => tp.glows(t, it, s) : undefined } }; }
+const DROPS = { start: 0, seen: 0, queue: [] };
+function registerDrop(i) { const g = genDrop(i); if (ITEMS[g.id]) return g; D(g.id, g.d); ITEMS[g.id].drop = g; for (const k of g.d.kw) ITEM_KW.push({ k, id: g.id }); ITEM_KW.sort((a, b) => b.k.length - a.k.length); return g; }
+function dropsUnlocked(now = Date.now()) { return Math.min(DROP_MAX, 1 + Math.max(0, Math.floor((now - DROPS.start) / DROP_MS))); }
+function initDrops() { let st = null; try { st = JSON.parse(localStorage.getItem(DROP_KEY) || 'null'); } catch (e) { }
+  if (!st || !st.start) { st = { start: Date.now(), seen: 1 }; localStorage.setItem(DROP_KEY, JSON.stringify(st)); } DROPS.start = st.start; DROPS.seen = st.seen || 1; const n = dropsUnlocked(); for (let i = 0; i < n; i++) registerDrop(i); }
+function dropsSaveSeen() { try { localStorage.setItem(DROP_KEY, JSON.stringify({ start: DROPS.start, seen: DROPS.seen })); } catch (e) { } }
+function dropsCheck(announce = true) { const n = dropsUnlocked(); if (n <= DROPS.seen) return 0; let fresh = 0; for (let i = DROPS.seen; i < n; i++) { const g = registerDrop(i); fresh++; if (announce) DROPS.queue.push(g); } DROPS.seen = n; dropsSaveSeen(); if (S.view === 'room') { buildTabs(); if (S.tab === 'drops') buildPalette(); } runDropQueue(); return fresh; }
+let dropBusy = false;
+function runDropQueue() { if (dropBusy || !DROPS.queue.length) return; dropBusy = true; const next = () => { const g = DROPS.queue.shift(); if (!g) { dropBusy = false; return; }
+    toast(`🎁 ของใหม่มาแล้ว! ${g.brand ? '🏷️ แบรนด์ ' + g.brand.n + ' • ' : ''}${g.d.name} — ดูได้ที่แท็บ “✨ ของใหม่”`, 3600); setTimeout(next, 4000); }; next(); }
+function fmtCountdown(ms) { ms = Math.max(0, ms); const m = Math.floor(ms / 60000), s = Math.floor(ms / 1000) % 60; return String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0'); }
+function nextDropMs() { return DROPS.start + dropsUnlocked() * DROP_MS - Date.now(); }
+function updateDropUI() { const txt = `🎁 ของใหม่ชิ้นต่อไปใน ${fmtCountdown(nextDropMs())} • ปลดล็อกแล้ว ${dropsUnlocked()} ชิ้น`; for (const el of document.querySelectorAll('.dropTimer')) el.textContent = txt; for (const el of document.querySelectorAll('.dropTimerS')) el.textContent = '🎁 ชิ้นต่อไป\n' + fmtCountdown(nextDropMs()); }
+setInterval(() => { dropsCheck(true); updateDropUI(); }, 1000);
+
+/* ---------- boot ---------- */
+function onResize() { if (S.view === 'building') layoutBuilding(); else sizeRoomCanvas(); }
+window.addEventListener('resize', () => { clearTimeout(onResize._t); onResize._t = setTimeout(onResize, 80); });
+window.addEventListener('orientationchange', () => setTimeout(onResize, 300));
+function boot() { initDrops(); const had = load();
+  if (!had || !Object.keys(S.rooms).length) { const spec = localRoomSpec('ห้องสมุดเวทมนตร์ มีชั้นหนังสือ แมว โคมไฟเยอะๆ'); spec.name = 'ห้องสมุดเวทมนตร์ของฉัน'; S.rooms[1] = newRoomFromSpec(spec, 1); save();
+    setTimeout(() => toast('🌙 ยินดีต้อนรับ! เราเสกห้องแรกไว้ให้แล้ว แตะ “+ สร้างห้อง” เพื่อสร้างห้องถัดไปทีละห้องนะ', 4200), 600); }
+  layoutBuilding(); updateDropUI(); dropsCheck(true); requestAnimationFrame(function frame(ms) { const t = ms / 1000; try { if (S.view === 'building') drawBuilding(t); else drawRoomView(t); } catch (e) { console.error(e); } requestAnimationFrame(frame); }); }
+window.MR = { DROPS, DROP_MS, dropsCheck, dropsUnlocked, genDrop, registerDrop, S, ITEMS, THEMES, renderRoom, newRoomFromSpec, layoutRoomItems, drawItemIcon, generateRoomFromPrompt, localRoomSpec, applyRoomCommand, parseItems, enterRoom, leaveRoom, openCreate, doCreate };  // debug / test hooks
+boot();
+</script>
+</body>
+</html>
